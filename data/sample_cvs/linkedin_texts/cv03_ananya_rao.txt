@@ -1,5 +1,5 @@
 Ananya Rao
-Backend Engineer - Python, FastAPI, Kafka
+Backend Engineer - Python and FastAPI
 Bengaluru, Karnataka
 
 About

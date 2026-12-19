@@ -28,10 +28,15 @@ _TLDS = (
     "com", "io", "app", "dev", "net", "org", "co", "ai", "me", "in", "tech", "xyz",
     "info", "site", "online", "cloud", "edu", "uk", "us",
 )
-# Bare host without a path is only trusted for these (".NET", "Node.in" etc. are not URLs).
-_PATHLESS_OK_TLDS = {"io", "dev", "app", "ai", "me", "tech", "xyz", "site", "online", "cloud"}
+# A schemeless host WITHOUT a path ("myapp.vercel.app") is only trusted as a subdomain of a
+# well-known hosting suffix, or with a "www." prefix. Bare second-level names such as
+# "Socket.io", "Spring.io", "Hire.me" or "Kotlin.dev" are tech/product names and need a path
+# ("johnsmith.io/projects") to count as a URL.
 _PATHLESS_OK_SUFFIXES = (
-    "herokuapp.com", "onrender.com", "firebaseapp.com", "azurewebsites.net", "netlify.com",
+    ".vercel.app", ".netlify.app", ".github.io", ".gitlab.io", ".pages.dev", ".web.app",
+    ".firebaseapp.com", ".herokuapp.com", ".onrender.com", ".azurewebsites.net", ".netlify.com",
+    ".streamlit.app", ".fly.dev", ".railway.app", ".glitch.me", ".repl.co", ".replit.app",
+    ".surge.sh", ".cloudfront.net", ".amplifyapp.com", ".workers.dev",
 )
 _HOST_PAT = (
     r"(?:[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?\.)+(?:" + "|".join(_TLDS) + r")(?![\w@\-])"
@@ -103,7 +108,13 @@ def _normalise_url(url: str) -> str:
 
 
 def _url_key(url: str) -> str:
-    return re.sub(r"^https?://(www\.)?", "", url.strip().lower()).rstrip("/")
+    """Comparison key: scheme, www., default port, trailing slash and '.git' ignored; lowercased."""
+    key = re.sub(r"^https?://(www\.)?", "", url.strip().lower())
+    key = re.sub(r"^([^/?#:]+):(?:80|443)(?=[/?#]|$)", r"\1", key)
+    key = key.rstrip("/")
+    if key.endswith(".git"):
+        key = key[:-4].rstrip("/")
+    return key
 
 
 def _dedupe(urls: list[str]) -> list[str]:
@@ -145,6 +156,9 @@ def _unwrap_urls(text: str) -> str:
 
     def join(m: re.Match) -> str:
         url, nxt = m.group("url"), m.group("next")
+        # The next line is itself a URL / domain (stacked links): never glue them together.
+        if re.match(r"(?:https?://|www\.)", nxt, re.IGNORECASE) or _BARE_START_RE.match(nxt):
+            return m.group(0)
         # A trailing '/' followed by a capitalised word is far more likely prose than a path.
         if url.endswith("/") and not re.match(r"[a-z0-9]", nxt):
             return m.group(0)
@@ -169,9 +183,7 @@ def _accept_bare(raw: str) -> bool:
     tld = host.rsplit(".", 1)[-1]
     if tld != tld.lower():  # "ASP.NET", "Work.In"
         return False
-    if lower.startswith("www.") or lower.endswith(_PATHLESS_OK_SUFFIXES):
-        return True
-    return tld in _PATHLESS_OK_TLDS
+    return lower.startswith("www.") or lower.endswith(_PATHLESS_OK_SUFFIXES)
 
 
 def _find_urls(text: str) -> list[tuple[str, bool]]:

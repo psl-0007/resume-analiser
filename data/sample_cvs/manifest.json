@@ -764,7 +764,7 @@
       "cases": [
         "career_switcher"
       ],
-      "purpose": "Career switcher from mechanical engineering with under 2 years of software experience.",
+      "purpose": "Career switcher from mechanical engineering whose software experience starts in Jan 2025 (trainee).",
       "expected_fit": "medium",
       "expected_verification_effect": "none",
       "scorable": true,
@@ -1098,7 +1098,7 @@
         "ordinary_mid",
         "project_link_404"
       ],
-      "purpose": "Ordinary mid fit: Django and REST but MySQL (not PostgreSQL), no Docker, no testing framework beyond Django's.",
+      "purpose": "Ordinary mid fit: Django and REST but MySQL (not PostgreSQL), no Docker, no testing framework beyond Django's. The recipe-hub project URL returns HTTP 404 and the project has no matching GitHub repo.",
       "expected_fit": "medium",
       "expected_verification_effect": "unmatched-project penalty (recipe-hub has no repo) and dead URL penalty (recipe-hub URL returns HTTP 404)",
       "scorable": true,

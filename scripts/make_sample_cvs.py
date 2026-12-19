@@ -18,8 +18,10 @@ import argparse
 import datetime as dt
 import io
 import json
+import os
 import re
 import sys
+import zipfile
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -29,6 +31,8 @@ from docx.shared import Pt
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.utils import ImageReader
+from reportlab.pdfgen import canvas as rl_canvas
 from reportlab.platypus import (
     BaseDocTemplate,
     Frame,
@@ -222,7 +226,7 @@ h = handles(3, "Ananya", "Rao")
 add(
     person(
         3, "Ananya", "Rao",
-        headline="Backend Engineer - Python, FastAPI, Kafka",
+        headline="Backend Engineer - Python and FastAPI",
         location="Bengaluru, Karnataka",
         links={"GitHub": h["github"], "LinkedIn": h["linkedin"]},
         strip_scheme=True,
@@ -810,7 +814,7 @@ add(
     "docx", "plain",
     dict(
         cases=["career_switcher"],
-        purpose="Career switcher from mechanical engineering with under 2 years of software experience.",
+        purpose="Career switcher from mechanical engineering whose software experience starts in Jan 2025 (trainee).",
         fit="medium", effect="none", github="all_match", linkedin_text=None,
         verifier="GitHub: sensor-log-api original; cad-part-catalog original. Project URL loads. Software experience "
                  "should count only from Jan 2025 (the Jul 2019 - Jun 2023 design-engineer job is not software experience); degree is non-CS (flag, do not reject).",
@@ -1096,7 +1100,8 @@ add(
     "pdf", "single",
     dict(
         cases=["ordinary_mid", "project_link_404"],
-        purpose="Ordinary mid fit: Django and REST but MySQL (not PostgreSQL), no Docker, no testing framework beyond Django's.",
+        purpose="Ordinary mid fit: Django and REST but MySQL (not PostgreSQL), no Docker, no testing framework beyond "
+                "Django's. The recipe-hub project URL returns HTTP 404 and the project has no matching GitHub repo.",
         fit="medium", effect="unmatched-project penalty (recipe-hub has no repo) and dead URL penalty (recipe-hub URL returns HTTP 404)", github="partial",
         repos=[("tutor-finder", False), ("portfolio-site", False), ("dotfiles", False)],
         verifier="GitHub: tutor-finder found (original); recipe-hub has no matching repo -> flag. tutor-finder URL "
@@ -1488,19 +1493,36 @@ def build_two_col_pdf(cv, target):
 
 
 def build_image_pdf(cv, target):
-    """Render the CV to a raster image and wrap it in a PDF with no text layer."""
+    """Rasterise the CV and place the image in a PDF with no text layer.
+
+    PyMuPDF only rasterises; the output PDF is written by reportlab with invariant=1 so the bytes are stable.
+    """
     buf = io.BytesIO()
     build_single_pdf(cv, buf)
-    src = fitz.open(stream=buf.getvalue(), filetype="pdf")
-    out = fitz.open()
-    for page in src:
-        pix = page.get_pixmap(dpi=110)
-        new = out.new_page(width=page.rect.width, height=page.rect.height)
-        new.insert_image(new.rect, stream=pix.tobytes("png"))
-    out.set_metadata({})
-    out.save(target, deflate=True, garbage=3)
-    out.close()
-    src.close()
+    with fitz.open(stream=buf.getvalue(), filetype="pdf") as src:
+        pages = [(pg.rect.width, pg.rect.height, pg.get_pixmap(dpi=110).tobytes("png")) for pg in src]
+    c = rl_canvas.Canvas(target, pagesize=(pages[0][0], pages[0][1]), invariant=1)
+    c.setTitle(f"Scan {cv['name']}")
+    c.setAuthor("")
+    for w, h, png in pages:
+        c.setPageSize((w, h))
+        c.drawImage(ImageReader(io.BytesIO(png)), 0, 0, width=w, height=h)
+        c.showPage()
+    c.save()
+
+
+def normalize_zip(path: str) -> None:
+    """Rewrite a .docx with fixed entry timestamps so the bytes are reproducible."""
+    with zipfile.ZipFile(path) as zin:
+        items = [(i.filename, zin.read(i.filename)) for i in zin.infolist()]
+    tmp = path + ".tmp"
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+        for name, data in items:
+            zi = zipfile.ZipInfo(name, date_time=FIXED_DT.timetuple()[:6])
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.external_attr = 0o644 << 16
+            zout.writestr(zi, data)
+    os.replace(tmp, path)
 
 
 # ---------------------------------------------------------------------------
@@ -1801,6 +1823,7 @@ def render(cv, out_dir: Path):
         {"single": build_single_pdf, "two_col": build_two_col_pdf, "image": build_image_pdf}[layout](cv, str(path))
     else:
         {"plain": build_plain_docx, "tables": build_tables_docx}[layout](cv, str(path))
+        normalize_zip(str(path))
     return path
 
 
