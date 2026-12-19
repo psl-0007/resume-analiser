@@ -1,0 +1,1301 @@
+{
+  "jd_reference": "data/sample_jds/backend_python_engineer.txt",
+  "generator": "scripts/make_sample_cvs.py",
+  "reference_date": "2026-12",
+  "fit_rubric": "expected_fit is the CV-vs-JD fit only, judged from the CV text as of Dec 2026 and independent of any verification result. Count the core JD skills the CV shows at working level (not marked basic/beginner/learning) in its skills or experience: (1) Python, (2) FastAPI or Django, (3) PostgreSQL, (4) Docker, (5) automated testing (pytest or similar). Relevant years = years of professional backend development in Python from the CV dates. strong = at least 4 core skills AND at least 3 relevant years. medium = at least 3 core skills AND at least 1 relevant year (and not strong). weak = anything else (under 1 relevant year, fewer than 3 core skills, or no professional Python backend experience). Being over-experienced (more than 6 years) is not penalised by this rubric. Image-only files are 'unscorable (image-only)'. Keyword lists without supporting experience do not count.",
+  "project_url_status": {
+    "loads_generic_page": "https://example.com/#<slug>: HTTP 200, renders the generic Example Domain page. The page cannot exercise the 'site matches what the CV says' check, so the expected verifier status is 'loads; may flag mismatch'.",
+    "broken_dns": "*.invalid never resolves: expected status 'unreachable (DNS error)'.",
+    "broken_http_404": "https://example.com/projects/does-not-exist: the host answers with HTTP 404 and an error page: expected status 'error page (HTTP 404)'."
+  },
+  "count": 26,
+  "cvs": [
+    {
+      "file": "cv01_priya_sharma.pdf",
+      "format": "pdf",
+      "layout": "single",
+      "pages": 1,
+      "candidate_name": "Priya Sharma",
+      "email": "priya.sharma@example.com",
+      "cases": [
+        "strong_conventional",
+        "linkedin_match"
+      ],
+      "purpose": "Strong fit in a conventional single-column PDF. Everything matches the JD. LinkedIn fallback text matches the CV exactly.",
+      "expected_fit": "strong",
+      "expected_verification_effect": "none",
+      "scorable": true,
+      "graduation_year": 2020,
+      "links_present": {
+        "github": "https://github.com/fake-cv-priya-sharma-0001",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-priya-sharma-0001",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#payments-ledger-api": "loads_generic_page",
+          "https://example.com/#invoice-reconciler": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "payments-ledger-api",
+          "fork": false
+        },
+        {
+          "name": "invoice-reconciler",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": "linkedin_texts/cv01_priya_sharma.txt",
+      "linkedin_text_expectation": "match",
+      "expected_verifier_behaviour": "GitHub: both projects found as original repos (non-fork). Project URLs load (generic Example Domain page; 'site matches the CV' cannot be confirmed, so expect 'loads; may flag mismatch'). LinkedIn (via linkedin_texts/cv01_priya_sharma.txt): name, headline, titles, companies, dates, degree, graduation year 2020, certification and every CV skill appear, so no flags. A live LinkedIn fetch will fail (fake handle) and must be reported, not crash.",
+      "cv_skills": [
+        "Python",
+        "SQL",
+        "Bash",
+        "FastAPI",
+        "Django",
+        "Django REST Framework",
+        "SQLAlchemy",
+        "Pydantic",
+        "PostgreSQL",
+        "Redis",
+        "Celery",
+        "RabbitMQ",
+        "Docker",
+        "Kubernetes",
+        "AWS",
+        "EC2",
+        "S3",
+        "RDS",
+        "SQS",
+        "GitHub Actions",
+        "pytest",
+        "factory_boy",
+        "Locust"
+      ],
+      "cv_experience": [
+        {
+          "company": "Zorvane Finlytics Labs",
+          "title": "Senior Backend Engineer",
+          "period": "Apr 2022 - Present"
+        },
+        {
+          "company": "Quenzo Payrail Technologies",
+          "title": "Backend Engineer",
+          "period": "Jul 2020 - Mar 2022"
+        }
+      ],
+      "cv_education": [
+        {
+          "institution": "Marlowe-Vask University",
+          "degree": "B.E. Computer Engineering",
+          "start": 2016,
+          "end": 2020
+        }
+      ],
+      "expected_linkedin_mismatches": [],
+      "expected_missing_on_linkedin": []
+    },
+    {
+      "file": "cv02_rohan_mehta.pdf",
+      "format": "pdf",
+      "layout": "single",
+      "pages": 1,
+      "candidate_name": "Rohan Mehta",
+      "email": "rohan.mehta@example.com",
+      "cases": [
+        "keyword_stuffed"
+      ],
+      "purpose": "Keyword-stuffed weak CV: skills list matches almost every JD term, but the only experience is customer support and data entry, and there are no projects backing any skill.",
+      "expected_fit": "weak",
+      "expected_verification_effect": "none (no links to verify)",
+      "scorable": true,
+      "graduation_year": 2022,
+      "links_present": {
+        "github": null,
+        "linkedin": "https://www.linkedin.com/in/fake-cv-rohan-mehta-0002",
+        "portfolio": null,
+        "project_urls": {},
+        "presentation": "printed"
+      },
+      "github_scenario": "none",
+      "mock_github_repos": null,
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "No GitHub, no project URLs. LinkedIn URL present (fake handle, fetch fails). Scoring should not reward the skills list on its own: skills are unsupported by experience or projects, so the score should stay low (about 1-3 out of 10) with a note that skills are unverified."
+    },
+    {
+      "file": "cv03_ananya_rao.pdf",
+      "format": "pdf",
+      "layout": "two_col",
+      "pages": 1,
+      "candidate_name": "Ananya Rao",
+      "email": "ananya.rao@example.com",
+      "cases": [
+        "strong_unusual_format",
+        "two_column_pdf",
+        "linkedin_partial"
+      ],
+      "purpose": "Strong fit in a two-column PDF with a sidebar (contact, links, skills, education) and a main column (experience, projects). With default text extraction (page.get_text()) the sidebar block comes out first, then the main column, so the text is not interleaved; it only interleaves line by line with sort=True or layout-based extraction. Links are printed without https://. LinkedIn fallback text matches except that the skills SQL, Kafka and Hypothesis are missing.",
+      "expected_fit": "strong",
+      "expected_verification_effect": "none",
+      "scorable": true,
+      "graduation_year": 2021,
+      "links_present": {
+        "github": "https://github.com/fake-cv-ananya-rao-0003",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-ananya-rao-0003",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#event-bridge": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "event-bridge",
+          "fork": false
+        },
+        {
+          "name": "schema-guard",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": "linkedin_texts/cv03_ananya_rao.txt",
+      "linkedin_text_expectation": "partial",
+      "expected_verifier_behaviour": "Parser must recover name, skills, both projects and schemeless links (github.com/..., linkedin.com/in/...) even though the sidebar (contact, links, skills, education) and the main column are separate text blocks. GitHub: both projects found as original repos. event-bridge URL loads (generic Example Domain page; 'site matches the CV' cannot be confirmed, so expect 'loads; may flag mismatch'). LinkedIn text: everything matches except three CV skills (SQL, Kafka, Hypothesis) that are absent on LinkedIn: low-severity note only.",
+      "cv_skills": [
+        "Python",
+        "SQL",
+        "FastAPI",
+        "Django",
+        "Pydantic",
+        "PostgreSQL",
+        "Redis",
+        "Kafka",
+        "Docker",
+        "Kubernetes",
+        "AWS",
+        "GitHub Actions",
+        "pytest",
+        "Hypothesis"
+      ],
+      "cv_experience": [
+        {
+          "company": "Vexholm Cloudcraft",
+          "title": "Backend Engineer",
+          "period": "Aug 2021 - Present"
+        }
+      ],
+      "cv_education": [
+        {
+          "institution": "Thornvale Institute of Engineering",
+          "degree": "B.Tech Information Technology",
+          "start": 2017,
+          "end": 2021
+        }
+      ],
+      "expected_linkedin_mismatches": [],
+      "expected_missing_on_linkedin": [
+        {
+          "field": "skill",
+          "value": "SQL"
+        },
+        {
+          "field": "skill",
+          "value": "Kafka"
+        },
+        {
+          "field": "skill",
+          "value": "Hypothesis"
+        }
+      ]
+    },
+    {
+      "file": "cv04_karthik_nair.docx",
+      "format": "docx",
+      "layout": "tables",
+      "pages": null,
+      "candidate_name": "Karthik Nair",
+      "email": "karthik.nair@example.com",
+      "cases": [
+        "strong_unusual_format",
+        "docx_content_in_tables"
+      ],
+      "purpose": "Strong fit in a DOCX where all content (name, contact, experience, skills) sits inside tables, so doc.paragraphs is almost empty. A parser that only reads paragraphs will miss the CV.",
+      "expected_fit": "strong",
+      "expected_verification_effect": "none",
+      "scorable": true,
+      "graduation_year": 2019,
+      "links_present": {
+        "github": "https://github.com/fake-cv-karthik-nair-0004",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-karthik-nair-0004",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#route-optimizer-service": "loads_generic_page",
+          "https://example.com/#pg-slowlog-viewer": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "route-optimizer-service",
+          "fork": false
+        },
+        {
+          "name": "pg-slowlog-viewer",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "Parser must read table cells (and report if it finds no text). GitHub: both projects original repos. Project URLs load. LinkedIn URL present, live fetch fails with fake handle; report as 'could not be verified'."
+    },
+    {
+      "file": "cv05_vikram_singh.pdf",
+      "format": "pdf",
+      "layout": "single",
+      "pages": 1,
+      "candidate_name": "Vikram Singh",
+      "email": "vikram.singh@example.com",
+      "cases": [
+        "broken_project_link",
+        "project_link_404"
+      ],
+      "purpose": "Strong CV-vs-JD fit with two dead project links: shopcart-demo.invalid (domain never resolves) and example.com/projects/does-not-exist (host answers, HTTP 404 error page). The pricewatch link loads.",
+      "expected_fit": "strong",
+      "expected_verification_effect": "dead URL penalty: shopcart-demo.invalid (DNS failure) and example.com/projects/does-not-exist (HTTP 404)",
+      "scorable": true,
+      "graduation_year": 2020,
+      "links_present": {
+        "github": "https://github.com/fake-cv-vikram-singh-0005",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-vikram-singh-0005",
+        "portfolio": null,
+        "project_urls": {
+          "https://shopcart-demo.invalid": "broken_dns",
+          "https://example.com/#pricewatch": "loads_generic_page",
+          "https://example.com/projects/does-not-exist": "broken_http_404"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "shopcart-api",
+          "fork": false
+        },
+        {
+          "name": "pricewatch",
+          "fork": false
+        },
+        {
+          "name": "inventory-sync",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "Live URL check: https://shopcart-demo.invalid fails with a DNS error (.invalid never resolves) and must be reported as a broken link with the error. https://example.com/projects/does-not-exist loads a page but with HTTP 404 (error page), also reported as broken. pricewatch loads (generic Example Domain page, so 'site matches the CV' cannot be confirmed; expect 'loads; may flag mismatch'). GitHub: all three projects found as original repos. Dead links lower the score a little but must not crash the run."
+    },
+    {
+      "file": "cv06_sneha_kulkarni.docx",
+      "format": "docx",
+      "layout": "plain",
+      "pages": null,
+      "candidate_name": "Sneha Kulkarni",
+      "email": "sneha.kulkarni@example.com",
+      "cases": [
+        "projects_without_matching_repo"
+      ],
+      "purpose": "Fair fit that lists three projects, none of which exist in the candidate's GitHub repositories (the GitHub account only has unrelated repos).",
+      "expected_fit": "medium",
+      "expected_verification_effect": "unmatched-project penalty: 3 CV projects have no GitHub repo",
+      "scorable": true,
+      "graduation_year": 2022,
+      "links_present": {
+        "github": "https://github.com/fake-cv-sneha-kulkarni-0006",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-sneha-kulkarni-0006",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#ledger-sync": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "no_match",
+      "mock_github_repos": [
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "college-assignments",
+          "fork": false
+        },
+        {
+          "name": "hello-world",
+          "fork": false
+        },
+        {
+          "name": "django-tutorial-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "GitHub: profile exists but ledger-sync, chatbot-engine and geo-tracker have no matching repo. All three must be flagged 'listed on CV but not found on GitHub'. Score should drop because project claims are unverified. ledger-sync URL loads."
+    },
+    {
+      "file": "cv07_arjun_desai.pdf",
+      "format": "pdf",
+      "layout": "single",
+      "pages": 1,
+      "candidate_name": "Arjun Desai",
+      "email": "arjun.desai@example.com",
+      "cases": [
+        "project_matches_only_fork"
+      ],
+      "purpose": "Good fit, but the headline project (async-task-queue) exists on GitHub only as a fork of someone else's repo with no own commits, while the CV claims it as own work.",
+      "expected_fit": "strong",
+      "expected_verification_effect": "fork penalty: async-task-queue exists only as a fork",
+      "scorable": true,
+      "graduation_year": 2021,
+      "links_present": {
+        "github": "https://github.com/fake-cv-arjun-desai-0007",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-arjun-desai-0007",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#async-task-queue": "loads_generic_page",
+          "https://example.com/#rate-limiter-service": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "fork_only",
+      "mock_github_repos": [
+        {
+          "name": "async-task-queue",
+          "fork": true
+        },
+        {
+          "name": "rate-limiter-service",
+          "fork": false
+        },
+        {
+          "name": "blog-api",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "GitHub: rate-limiter-service and blog-api are original repos (verified). async-task-queue is a fork (fork=true) and must be flagged 'present but is a fork, not clearly the candidate's own work'. Moderate score reduction; not a rejection."
+    },
+    {
+      "file": "cv08_meera_joshi.pdf",
+      "format": "pdf",
+      "layout": "single",
+      "pages": 1,
+      "candidate_name": "Meera Joshi",
+      "email": "meera.joshi@example.com",
+      "cases": [
+        "no_linkedin"
+      ],
+      "purpose": "Solid candidate with GitHub but no LinkedIn link anywhere.",
+      "expected_fit": "medium",
+      "expected_verification_effect": "lower confidence only: LinkedIn not provided",
+      "scorable": true,
+      "graduation_year": 2020,
+      "links_present": {
+        "github": "https://github.com/fake-cv-meera-joshi-0008",
+        "linkedin": null,
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#clinic-scheduler": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "clinic-scheduler",
+          "fork": false
+        },
+        {
+          "name": "lab-report-parser",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "LinkedIn: not provided -> report 'LinkedIn not provided' (lower confidence, not a lower score). GitHub: both projects original. clinic-scheduler URL loads."
+    },
+    {
+      "file": "cv09_sandeep_patil.docx",
+      "format": "docx",
+      "layout": "plain",
+      "pages": null,
+      "candidate_name": "Sandeep Patil",
+      "email": "sandeep.patil@example.com",
+      "cases": [
+        "no_github"
+      ],
+      "purpose": "Experienced candidate with LinkedIn but no GitHub and no projects.",
+      "expected_fit": "strong",
+      "expected_verification_effect": "lower confidence only: GitHub not provided",
+      "scorable": true,
+      "graduation_year": 2018,
+      "links_present": {
+        "github": null,
+        "linkedin": "https://www.linkedin.com/in/fake-cv-sandeep-patil-0009",
+        "portfolio": null,
+        "project_urls": {},
+        "presentation": "printed"
+      },
+      "github_scenario": "none",
+      "mock_github_repos": null,
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "GitHub: not provided -> 'GitHub not provided' (lower confidence). LinkedIn URL present (fake handle; live fetch fails -> 'could not be verified', offer paste/upload fallback). No project URLs."
+    },
+    {
+      "file": "cv10_farhan_ahmed.pdf",
+      "format": "pdf",
+      "layout": "single",
+      "pages": 1,
+      "candidate_name": "Farhan Ahmed",
+      "email": "farhan.ahmed@example.com",
+      "cases": [
+        "no_links_at_all"
+      ],
+      "purpose": "Reasonable candidate whose CV contains no URLs at all (no GitHub, LinkedIn or project links).",
+      "expected_fit": "medium",
+      "expected_verification_effect": "lower confidence only: no links at all",
+      "scorable": true,
+      "graduation_year": 2021,
+      "links_present": {
+        "github": null,
+        "linkedin": null,
+        "portfolio": null,
+        "project_urls": {},
+        "presentation": "none"
+      },
+      "github_scenario": "none",
+      "mock_github_repos": null,
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "No link checks possible: report GitHub, LinkedIn and project URLs as 'not provided'. Confidence lowered, candidate score based on CV text only. Pipeline must not crash."
+    },
+    {
+      "file": "cv11_divya_menon.pdf",
+      "format": "pdf",
+      "layout": "single",
+      "pages": 1,
+      "candidate_name": "Divya Menon",
+      "email": "divya.menon@example.com",
+      "cases": [
+        "links_only_as_annotations"
+      ],
+      "purpose": "Strong CV where the link labels are visible ('GitHub', 'LinkedIn', 'Portfolio', 'Live demo') but the URLs exist only as PDF link annotations and are not in the extracted text.",
+      "expected_fit": "strong",
+      "expected_verification_effect": "none if annotation links are read; lower confidence if only the text layer is read",
+      "scorable": true,
+      "graduation_year": 2020,
+      "links_present": {
+        "github": "https://github.com/fake-cv-divya-menon-0011",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-divya-menon-0011",
+        "portfolio": "https://example.com/#portfolio-divya-menon",
+        "project_urls": {
+          "https://example.com/#event-ingest-api": "loads_generic_page",
+          "https://example.com/#cost-explorer-lite": "loads_generic_page"
+        },
+        "presentation": "annotation_only"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "event-ingest-api",
+          "fork": false
+        },
+        {
+          "name": "cost-explorer-lite",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "Parser must read link annotations (page.get_links) to recover the GitHub, LinkedIn, Portfolio and project URLs. If it only reads text it will see no URLs and should report 'link label found but URL not recoverable'. With annotations read: GitHub both projects original; project URLs load."
+    },
+    {
+      "file": "cv12_nikhil_verma.docx",
+      "format": "docx",
+      "layout": "plain",
+      "pages": null,
+      "candidate_name": "Nikhil Verma",
+      "email": null,
+      "cases": [
+        "missing_email"
+      ],
+      "purpose": "Good candidate whose CV has a phone number but no email address.",
+      "expected_fit": "medium",
+      "expected_verification_effect": "none (missing email is a data gap shown as not found)",
+      "scorable": true,
+      "graduation_year": 2021,
+      "links_present": {
+        "github": "https://github.com/fake-cv-nikhil-verma-0012",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-nikhil-verma-0012",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#trip-planner-api": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "trip-planner-api",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "Results table Email cell should show a clear 'not found' value (not invented). Other checks run normally: GitHub project original, project URL loads."
+    },
+    {
+      "file": "cv13_ishita_bose.pdf",
+      "format": "pdf",
+      "layout": "image",
+      "pages": 1,
+      "candidate_name": "Ishita Bose",
+      "email": "ishita.bose@example.com",
+      "cases": [
+        "image_only_scanned"
+      ],
+      "purpose": "Scanned-style PDF: the page is a raster image of a CV, so there is no extractable text layer.",
+      "expected_fit": "unscorable (image-only)",
+      "expected_verification_effect": "not scorable: no text layer",
+      "scorable": false,
+      "graduation_year": 2020,
+      "links_present": {
+        "github": "https://github.com/fake-cv-ishita-bose-0013",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-ishita-bose-0013",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#webhook-relay": "loads_generic_page"
+        },
+        "presentation": "inside_image_only"
+      },
+      "github_scenario": "none",
+      "mock_github_repos": [
+        {
+          "name": "webhook-relay",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "Parser must report 'no extractable text (scanned/image-only PDF, OCR needed)' for this file and continue with the rest of the batch. The candidate must not receive a made-up score; show it as 'could not be read' for the recruiter to handle manually. The rated fit above is what an OCR reading of the image would give."
+    },
+    {
+      "file": "cv14_tanvi_gupta.pdf",
+      "format": "pdf",
+      "layout": "single",
+      "pages": 1,
+      "candidate_name": "Tanvi Gupta",
+      "email": "tanvi.gupta@example.com",
+      "cases": [
+        "fresher_internship_only"
+      ],
+      "purpose": "Fresher with only a 6 month internship; below the JD's 3-6 years but has relevant skills.",
+      "expected_fit": "weak",
+      "expected_verification_effect": "none",
+      "scorable": true,
+      "graduation_year": 2026,
+      "links_present": {
+        "github": "https://github.com/fake-cv-tanvi-gupta-0014",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-tanvi-gupta-0014",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#library-manager": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "library-manager",
+          "fork": false
+        },
+        {
+          "name": "quiz-api",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "GitHub: both projects original repos (small). Project URL loads. Weak fit mainly because of the experience gap; the experience column should reflect the Jan 2026 - Jun 2026 internship only, not a guess of more."
+    },
+    {
+      "file": "cv15_harsh_vyas.docx",
+      "format": "docx",
+      "layout": "plain",
+      "pages": null,
+      "candidate_name": "Harsh Vyas",
+      "email": "harsh.vyas@example.com",
+      "cases": [
+        "career_gap"
+      ],
+      "purpose": "Candidate with a 29 month gap (Apr 2022 - Aug 2024) that is stated on the CV. Work periods are Jul 2019 - Mar 2022 and Sep 2024 - Present.",
+      "expected_fit": "strong",
+      "expected_verification_effect": "none (gap is noted, not penalised)",
+      "scorable": true,
+      "graduation_year": 2019,
+      "links_present": {
+        "github": "https://github.com/fake-cv-harsh-vyas-0015",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-harsh-vyas-0015",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#billing-engine": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "billing-engine",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "Gap should be noted neutrally in evidence; it must not be treated as a LinkedIn mismatch or a reason to reject. Total experience must be summed from the two work periods and exclude the gap, so it is lower than the calendar span since graduation. GitHub project original; project URL loads."
+    },
+    {
+      "file": "cv16_lakshmi_iyer.docx",
+      "format": "docx",
+      "layout": "plain",
+      "pages": null,
+      "candidate_name": "Lakshmi Iyer",
+      "email": "lakshmi.iyer@example.com",
+      "cases": [
+        "career_switcher"
+      ],
+      "purpose": "Career switcher from mechanical engineering with under 2 years of software experience.",
+      "expected_fit": "medium",
+      "expected_verification_effect": "none",
+      "scorable": true,
+      "graduation_year": 2019,
+      "links_present": {
+        "github": "https://github.com/fake-cv-lakshmi-iyer-0016",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-lakshmi-iyer-0016",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#sensor-log-api": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "sensor-log-api",
+          "fork": false
+        },
+        {
+          "name": "cad-part-catalog",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "GitHub: sensor-log-api original; cad-part-catalog original. Project URL loads. Software experience should count only from Jan 2025 (the Jul 2019 - Jun 2023 design-engineer job is not software experience); degree is non-CS (flag, do not reject)."
+    },
+    {
+      "file": "cv17_zoe_fernandez.pdf",
+      "format": "pdf",
+      "layout": "single",
+      "pages": 1,
+      "candidate_name": "Zoë Fernández",
+      "email": "zoe.fernandez@example.com",
+      "cases": [
+        "non_ascii_name",
+        "accented_name"
+      ],
+      "purpose": "Strong CV with accented characters in the name (Zoë Fernández). Tests Unicode handling in parsing, storage and the results table.",
+      "expected_fit": "strong",
+      "expected_verification_effect": "none",
+      "scorable": true,
+      "graduation_year": 2020,
+      "links_present": {
+        "github": "https://github.com/fake-cv-zoe-fernandez-0017",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-zoe-fernandez-0017",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#availability-engine": "loads_generic_page",
+          "https://example.com/#itinerary-mailer": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "availability-engine",
+          "fork": false
+        },
+        {
+          "name": "itinerary-mailer",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "Name must be extracted as 'Zoë Fernández' without mojibake. GitHub (handle is ASCII): both projects original; project URLs load."
+    },
+    {
+      "file": "cv18_sunita_kulkarni.docx",
+      "format": "docx",
+      "layout": "plain",
+      "pages": null,
+      "candidate_name": "सुनीता कुलकर्णी",
+      "email": "sunita.kulkarni@example.com",
+      "cases": [
+        "non_ascii_name",
+        "devanagari_name"
+      ],
+      "purpose": "CV whose name is written only in Devanagari (सुनीता कुलकर्णी). The email and handles are ASCII (sunita.kulkarni@example.com).",
+      "expected_fit": "medium",
+      "expected_verification_effect": "none",
+      "scorable": true,
+      "graduation_year": 2022,
+      "links_present": {
+        "github": "https://github.com/fake-cv-sunita-kulkarni-0018",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-sunita-kulkarni-0018",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#ration-card-portal": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "ration-card-portal",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "Name extracted in Devanagari unchanged; results table must render it. GitHub: project original; project URL loads. LinkedIn comparison must not flag the name as mismatched just because of script."
+    },
+    {
+      "file": "cv19_amit_choudhury.pdf",
+      "format": "pdf",
+      "layout": "single",
+      "pages": 3,
+      "candidate_name": "Amit Choudhury",
+      "email": "amit.choudhury@example.com",
+      "cases": [
+        "very_long_cv",
+        "three_pages"
+      ],
+      "purpose": "Very long (3 page) CV for a senior engineer with 10+ years, many projects, talks and certificates. Tests long-document handling and context limits. Over-experienced relative to the JD's 3-6 years.",
+      "expected_fit": "strong",
+      "expected_verification_effect": "none",
+      "scorable": true,
+      "graduation_year": 2014,
+      "links_present": {
+        "github": "https://github.com/fake-cv-amit-choudhury-0019",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-amit-choudhury-0019",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#ledger-core": "loads_generic_page",
+          "https://example.com/#kafka-replay-tool": "loads_generic_page",
+          "https://example.com/#pg-migrate-safe": "loads_generic_page",
+          "https://example.com/#slo-dashboard": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "ledger-core",
+          "fork": false
+        },
+        {
+          "name": "kafka-replay-tool",
+          "fork": false
+        },
+        {
+          "name": "pg-migrate-safe",
+          "fork": false
+        },
+        {
+          "name": "slo-dashboard",
+          "fork": false
+        },
+        {
+          "name": "api-linter",
+          "fork": false
+        },
+        {
+          "name": "retry-kit",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "Parser must keep all three pages (no truncation of later sections like education). GitHub: the 6 projects should be checked; ledger-core, kafka-replay-tool, pg-migrate-safe, slo-dashboard have URLs that load. Experience over the JD range is a note, not a penalty by itself."
+    },
+    {
+      "file": "cv20_pooja_reddy.pdf",
+      "format": "pdf",
+      "layout": "single",
+      "pages": 1,
+      "candidate_name": "Pooja Reddy",
+      "email": "pooja.reddy@example.com",
+      "cases": [
+        "very_short_cv",
+        "half_page"
+      ],
+      "purpose": "Very short half-page CV with minimal detail.",
+      "expected_fit": "weak",
+      "expected_verification_effect": "lower confidence only: no links",
+      "scorable": true,
+      "graduation_year": 2025,
+      "links_present": {
+        "github": null,
+        "linkedin": null,
+        "portfolio": null,
+        "project_urls": {},
+        "presentation": "none"
+      },
+      "github_scenario": "none",
+      "mock_github_repos": null,
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "No links to check. Extraction must still return name, email, skills and the single job; missing details stay empty rather than being invented."
+    },
+    {
+      "file": "cv21_gaurav_malhotra.pdf",
+      "format": "pdf",
+      "layout": "single",
+      "pages": 1,
+      "candidate_name": "Gaurav Malhotra",
+      "email": "gaurav.malhotra@example.com",
+      "cases": [
+        "linkedin_mismatch"
+      ],
+      "purpose": "Strong CV whose LinkedIn fallback text differs in exactly three intended ways: graduation year 2019 instead of 2017, the current employer Quantrelle Vornix Systems is missing, and the Fennimore Quasar Soft title reads 'Software Developer' instead of 'Software Engineer'. Everything else is identical to the CV.",
+      "expected_fit": "strong",
+      "expected_verification_effect": "LinkedIn mismatch flags (lower confidence; no automatic score cut)",
+      "scorable": true,
+      "graduation_year": 2017,
+      "links_present": {
+        "github": "https://github.com/fake-cv-gaurav-malhotra-0021",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-gaurav-malhotra-0021",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#trade-report-kit": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "trade-report-kit",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": "linkedin_texts/cv21_gaurav_malhotra.txt",
+      "linkedin_text_expectation": "mismatch",
+      "expected_verifier_behaviour": "With linkedin_texts/cv21_gaurav_malhotra.txt the LinkedIn comparison must flag exactly: (1) graduation year CV 2017 vs LinkedIn 2019; (2) company 'Quantrelle Vornix Systems' (Senior Backend Engineer, Jun 2019 - Present) on the CV but absent on LinkedIn; (3) title at Fennimore Quasar Soft 'Software Engineer' vs 'Software Developer'. Skills, other company, dates and degree all match (the LinkedIn headline repeats the CV headline). Flags go to evidence and lower confidence; the candidate is not auto-rejected. GitHub: project original. See expected_linkedin_mismatches in manifest.json.",
+      "cv_skills": [
+        "Python",
+        "SQL",
+        "FastAPI",
+        "Django",
+        "Celery",
+        "PostgreSQL",
+        "Redis",
+        "Kafka",
+        "Docker",
+        "Kubernetes",
+        "AWS",
+        "Terraform",
+        "pytest"
+      ],
+      "cv_experience": [
+        {
+          "company": "Quantrelle Vornix Systems",
+          "title": "Senior Backend Engineer",
+          "period": "Jun 2019 - Present"
+        },
+        {
+          "company": "Fennimore Quasar Soft",
+          "title": "Software Engineer",
+          "period": "Jul 2017 - May 2019"
+        }
+      ],
+      "cv_education": [
+        {
+          "institution": "Hollowmere Institute of Technology",
+          "degree": "B.Tech Computer Science",
+          "start": 2013,
+          "end": 2017
+        }
+      ],
+      "expected_linkedin_mismatches": [
+        {
+          "field": "graduation_year",
+          "cv_value": 2017,
+          "linkedin_value": 2019
+        },
+        {
+          "field": "job_title",
+          "company": "Fennimore Quasar Soft",
+          "cv_value": "Software Engineer",
+          "linkedin_value": "Software Developer"
+        }
+      ],
+      "expected_missing_on_linkedin": [
+        {
+          "field": "company",
+          "value": "Quantrelle Vornix Systems"
+        }
+      ]
+    },
+    {
+      "file": "cv22_kavita_pillai.pdf",
+      "format": "pdf",
+      "layout": "single",
+      "pages": 1,
+      "candidate_name": "Kavita Pillai",
+      "email": "kavita.pillai@example.com",
+      "cases": [
+        "ordinary_mid",
+        "project_link_404"
+      ],
+      "purpose": "Ordinary mid fit: Django and REST but MySQL (not PostgreSQL), no Docker, no testing framework beyond Django's.",
+      "expected_fit": "medium",
+      "expected_verification_effect": "unmatched-project penalty (recipe-hub has no repo) and dead URL penalty (recipe-hub URL returns HTTP 404)",
+      "scorable": true,
+      "graduation_year": 2023,
+      "links_present": {
+        "github": "https://github.com/fake-cv-kavita-pillai-0022",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-kavita-pillai-0022",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#tutor-finder": "loads_generic_page",
+          "https://example.com/projects/does-not-exist": "broken_http_404"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "partial",
+      "mock_github_repos": [
+        {
+          "name": "tutor-finder",
+          "fork": false
+        },
+        {
+          "name": "portfolio-site",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "GitHub: tutor-finder found (original); recipe-hub has no matching repo -> flag. tutor-finder URL loads. Missing PostgreSQL and Docker lowers the score."
+    },
+    {
+      "file": "cv23_mohit_agarwal.docx",
+      "format": "docx",
+      "layout": "plain",
+      "pages": null,
+      "candidate_name": "Mohit Agarwal",
+      "email": "mohit.agarwal@example.com",
+      "cases": [
+        "ordinary_weak"
+      ],
+      "purpose": "Weak fit: strong Java/Spring background, Python only at beginner level, no production Python.",
+      "expected_fit": "weak",
+      "expected_verification_effect": "none",
+      "scorable": true,
+      "graduation_year": 2021,
+      "links_present": {
+        "github": "https://github.com/fake-cv-mohit-agarwal-0023",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-mohit-agarwal-0023",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#flask-todo-api": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "flask-todo-api",
+          "fork": false
+        },
+        {
+          "name": "spring-bank-demo",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "GitHub: both projects exist as original repos (small). URL loads. Python skills claimed at 'beginner' should be reflected in a low score."
+    },
+    {
+      "file": "cv24_neha_bansal.pdf",
+      "format": "pdf",
+      "layout": "single",
+      "pages": 1,
+      "candidate_name": "Neha Bansal",
+      "email": "neha.bansal@example.com",
+      "cases": [
+        "ordinary_weak"
+      ],
+      "purpose": "Weak fit for the backend JD: frontend engineer with only scripting-level Python.",
+      "expected_fit": "weak",
+      "expected_verification_effect": "none",
+      "scorable": true,
+      "graduation_year": 2024,
+      "links_present": {
+        "github": "https://github.com/fake-cv-neha-bansal-0024",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-neha-bansal-0024",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#shop-ui-kit": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "shop-ui-kit",
+          "fork": false
+        },
+        {
+          "name": "weather-dash",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "GitHub: both projects original. URL loads. Score low because required backend skills (Python frameworks, PostgreSQL, Docker) are missing."
+    },
+    {
+      "file": "cv25_siddharth_rao.docx",
+      "format": "docx",
+      "layout": "plain",
+      "pages": null,
+      "candidate_name": "Siddharth Rao",
+      "email": "siddharth.rao@example.com",
+      "cases": [
+        "ordinary_weak"
+      ],
+      "purpose": "Weak fit: QA automation with Python and pytest but no backend development.",
+      "expected_fit": "weak",
+      "expected_verification_effect": "lower confidence only: no GitHub",
+      "scorable": true,
+      "graduation_year": 2022,
+      "links_present": {
+        "github": null,
+        "linkedin": "https://www.linkedin.com/in/fake-cv-siddharth-rao-0025",
+        "portfolio": null,
+        "project_urls": {},
+        "presentation": "printed"
+      },
+      "github_scenario": "none",
+      "mock_github_repos": null,
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "No GitHub or projects. LinkedIn URL present (fake handle; fetch fails). Score low-to-mid: pytest and Python are relevant, backend development experience is absent."
+    },
+    {
+      "file": "cv26_aditi_saxena.docx",
+      "format": "docx",
+      "layout": "plain",
+      "pages": null,
+      "candidate_name": "Aditi Saxena",
+      "email": "aditi.saxena@example.com",
+      "cases": [
+        "ordinary_mid"
+      ],
+      "purpose": "Ordinary mid fit: 3 years, Flask rather than FastAPI/Django, PostgreSQL and AWS present.",
+      "expected_fit": "medium",
+      "expected_verification_effect": "none",
+      "scorable": true,
+      "graduation_year": 2023,
+      "links_present": {
+        "github": "https://github.com/fake-cv-aditi-saxena-0026",
+        "linkedin": "https://www.linkedin.com/in/fake-cv-aditi-saxena-0026",
+        "portfolio": null,
+        "project_urls": {
+          "https://example.com/#appointment-reminder": "loads_generic_page"
+        },
+        "presentation": "printed"
+      },
+      "github_scenario": "all_match",
+      "mock_github_repos": [
+        {
+          "name": "appointment-reminder",
+          "fork": false
+        },
+        {
+          "name": "dotfiles",
+          "fork": false
+        },
+        {
+          "name": "learning-notes",
+          "fork": false
+        }
+      ],
+      "linkedin_text_file": null,
+      "linkedin_text_expectation": null,
+      "expected_verifier_behaviour": "GitHub: project original; URL loads. Slightly junior for 3-6 years and Flask-only, so a mid score."
+    }
+  ]
+}

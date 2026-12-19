@@ -1,0 +1,7 @@
+.venv
+.env
+data/app.db
+data/evidence/
+__pycache__
+.pytest_cache
+.DS_Store

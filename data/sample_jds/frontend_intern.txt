@@ -1,0 +1,33 @@
+Job Title: Frontend Developer Intern
+Company: Pelorin Marigold Learning Technologies (fictional company, used for testing)
+Employment Type: Internship, 3 months, with a possible full-time offer afterwards
+Location: Hyderabad, Telangana, India (on-site; remote not available)
+Experience Required: Freshers welcome. Final-year students and recent graduates can apply.
+
+About the Role
+Pelorin Marigold Learning Technologies makes web-based learning tools for school students in India. As a Frontend Developer Intern you will help our product team build and polish pages for our student dashboard and teacher portal. You will pair with a senior engineer and ship small features during the internship.
+
+Responsibilities
+- Build responsive pages and components using HTML, CSS and JavaScript.
+- Implement screens from design mock-ups in React.
+- Fix UI bugs and improve accessibility.
+- Write simple tests for the components you build.
+- Take part in daily stand-ups and code reviews.
+
+Required Skills
+- HTML5, CSS3 and modern JavaScript (ES6+)
+- Basic knowledge of React
+- Familiarity with Git and GitHub
+- Good communication and willingness to learn
+
+Nice-to-Have Skills
+- TypeScript
+- Tailwind CSS or another CSS framework
+- Basic understanding of REST APIs
+- A small personal project or portfolio that we can open and look at
+
+Qualification
+Pursuing or recently completed B.E. / B.Tech / BCA / B.Sc in Computer Science, IT or a related field.
+
+Duration
+3 months, starting January 2027.

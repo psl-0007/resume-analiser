@@ -1,0 +1,43 @@
+Job Title: Backend Python Engineer
+Company: Kestrelmoor Ledger Labs Pvt. Ltd. (fictional company, used for testing)
+Employment Type: Full-time, permanent
+Location: Pune, Maharashtra, India (hybrid, 3 days in office)
+Experience Required: 3 to 6 years of professional backend development experience
+Salary Range: INR 18,00,000 - 28,00,000 per annum (fixed), plus annual performance bonus
+
+About the Role
+Kestrelmoor Ledger Labs builds accounting and invoicing software for small businesses. We are looking for a Backend Python Engineer to design, build and run the services behind our invoicing, payments and reporting products. You will work with a small team of engineers, own features from design to production, and take part in on-call rotation.
+
+Responsibilities
+- Design and build REST APIs and background workers in Python.
+- Model data and write efficient queries in PostgreSQL.
+- Write unit and integration tests and keep the CI pipeline green.
+- Containerise services with Docker and help ship them to the cloud.
+- Review code, improve performance and fix production issues.
+- Work with product and frontend colleagues to turn requirements into working software.
+
+Required Skills
+- Strong Python (3.10 or newer)
+- FastAPI or Django (or Django REST Framework)
+- PostgreSQL and SQL query tuning
+- REST API design, authentication (JWT / OAuth2)
+- Docker
+- Git and code review practice
+- Automated testing with pytest or similar
+
+Nice-to-Have Skills
+- AWS (EC2, S3, RDS, SQS)
+- Kubernetes
+- Redis and Celery (or another task queue)
+- CI/CD pipelines (GitHub Actions or similar)
+- Kafka or RabbitMQ
+- Experience with payments or accounting software
+
+Qualification
+Bachelor's degree (B.E. / B.Tech) in Computer Science, Information Technology or a related field. Equivalent practical experience is also considered.
+
+Benefits
+Health insurance for you and your family, learning budget, flexible working hours, laptop provided.
+
+How to Apply
+Send your CV (PDF or DOCX) to careers@example.com with the subject line "Backend Python Engineer - <your name>". Include links to your GitHub profile and any live projects. Shortlisted candidates will have a 30 minute phone screen, a take-home exercise, and two technical interviews. We aim to reply within 10 working days.

@@ -1,0 +1,21 @@
+Gaurav Malhotra
+Senior Backend Engineer
+Chandigarh
+
+About
+Senior backend engineer with 9 years of experience in Python, PostgreSQL and AWS.
+
+Experience
+Software Developer
+Fennimore Quasar Soft - Full-time
+Jul 2017 - May 2019
+Chandigarh
+
+Education
+Hollowmere Institute of Technology
+B.Tech Computer Science
+2013 - 2019
+
+Skills
+Python, SQL, FastAPI, Django, Celery, PostgreSQL, Redis, Kafka, Docker, Kubernetes, AWS, Terraform, pytest
+

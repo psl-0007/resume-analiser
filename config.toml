@@ -1,0 +1,15 @@
+[llm]
+model = "meta-llama/llama-3.3-70b-instruct:free"
+base_url = "https://openrouter.ai/api/v1"
+max_retries = 3
+timeout_s = 60
+temperature = 0
+json_mode = true  # send response_format=json_object; auto-disabled if the model rejects it
+
+[browser]
+page_timeout_ms = 15000
+screenshot_dir = "data/evidence"
+headless = true
+
+[storage]
+sqlite_path = "data/app.db"

@@ -1,0 +1,24 @@
+Ananya Rao
+Backend Engineer - Python, FastAPI, Kafka
+Bengaluru, Karnataka
+
+About
+Backend engineer with 5 years of experience building event-driven services. I like clean APIs, good tests and boring, reliable deployments.
+
+Experience
+Backend Engineer
+Vexholm Cloudcraft - Full-time
+Aug 2021 - Present
+Bengaluru
+
+Education
+Thornvale Institute of Engineering
+B.Tech Information Technology
+2017 - 2021
+
+Skills
+Python, FastAPI, Django, Pydantic, PostgreSQL, Redis, Docker, Kubernetes, AWS, GitHub Actions, pytest
+
+Licenses and certifications
+Certified Kubernetes Application Developer (2023)
+

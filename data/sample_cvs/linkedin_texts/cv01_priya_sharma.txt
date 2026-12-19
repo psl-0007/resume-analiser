@@ -1,0 +1,29 @@
+Priya Sharma
+Senior Backend Engineer
+Pune, Maharashtra
+
+About
+Backend engineer with 6 years of experience building payment and invoicing APIs in Python. Comfortable owning services from design to production on AWS.
+
+Experience
+Senior Backend Engineer
+Zorvane Finlytics Labs - Full-time
+Apr 2022 - Present
+Pune
+
+Backend Engineer
+Quenzo Payrail Technologies - Full-time
+Jul 2020 - Mar 2022
+Bengaluru
+
+Education
+Marlowe-Vask University
+B.E. Computer Engineering
+2016 - 2020
+
+Skills
+Python, SQL, Bash, FastAPI, Django, Django REST Framework, SQLAlchemy, Pydantic, PostgreSQL, Redis, Celery, RabbitMQ, Docker, Kubernetes, AWS, EC2, S3, RDS, SQS, GitHub Actions, pytest, factory_boy, Locust
+
+Licenses and certifications
+AWS Certified Developer - Associate (2023)
+
