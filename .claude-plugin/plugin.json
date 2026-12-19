@@ -2,10 +2,7 @@
   "name": "resume-analyser",
   "description": "Score CVs against a job description, verify claimed GitHub projects, and draft job postings.",
   "version": "0.1.0",
-  "author": "psl-0007",
+  "author": { "name": "psl-0007" },
   "repository": "https://github.com/psl-0007/resume-analiser",
-  "license": "MIT",
-  "skills": [
-    "./skills/resume-analyzer"
-  ]
+  "license": "MIT"
 }

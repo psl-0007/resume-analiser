@@ -56,12 +56,19 @@ python scripts/cli.py post --jd-file data/sample_jds/backend_python_engineer.txt
 Drop `--no-verify` to run GitHub/link verification too (slower, needs network access
 and a headless browser via Playwright). Output is JSON on stdout.
 
-## Using it as a Claude skill
+## Using it as a Claude Code skill / plugin
 
-This repo ships a Claude Code skill at [`.claude-plugin/skills/resume-analyzer/`](.claude-plugin/skills/resume-analyzer/SKILL.md)
-that wraps the same CLI, so Claude can score CVs or draft postings for you directly in
-a session. See [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) and the skill's
-own `SKILL.md` for installation and usage.
+This repo ships a Claude Code plugin ([`.claude-plugin/plugin.json`](.claude-plugin/plugin.json))
+with a skill at [`skills/resume-analyzer/`](skills/resume-analyzer/SKILL.md) that
+wraps the same CLI, so Claude can score CVs or draft postings for you directly in a
+session.
+
+- From a local clone: `claude --plugin-dir .` (or install at user scope with
+  `/plugin install psl-0007/resume-analiser` once published).
+- The `SKILL.md` itself follows the open [agentskills.io](https://agentskills.io)
+  format, so other tools that support that standard may be able to read it too — only
+  the `/plugin` install flow and `.claude-plugin/plugin.json` manifest are Claude
+  Code–specific.
 
 ## Tests
 
