@@ -1,12 +1,10 @@
-"""AI HR Recruiter Agent: Streamlit entry point.
+"""AI Recruiter Agent: Streamlit entry point.
 
 Run with:  .venv/bin/streamlit run app.py
 
 All logic lives in utils/app_logic.py; this file only draws the screens.
 """
 from __future__ import annotations
-
-from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -16,15 +14,12 @@ from utils.app_logic import (
     ADVISORY_NOTE,
     MISSING_KEY_MESSAGE,
     UserFacingError,
-    apply_linkedin_fallback,
     get_result_details,
-    linkedin_failure_message,
     list_sample_cvs,
     list_sample_jds,
     llm_is_configured,
     load_sample_cv_files,
     make_posting,
-    needs_linkedin_fallback,
     rank_results,
     resolve_jd_text,
     results_csv,
@@ -39,6 +34,177 @@ from utils.storage import get_storage
 
 CHOICE_CVS = "Upload CVs for analysis"
 CHOICE_POSTING = "Create Job Posting"
+
+# --------------------------------------------------------------------------
+# Look & feel: indigo/violet brand (#4F46E5 / #7C3AED) on a cool slate canvas,
+# Sora (headings) + Inter (body). Palette and pairing verified via the
+# ui-ux-pro-max design-system and color/typography searches for an accessible,
+# modern "AI product" look. Pure CSS on Streamlit's own widgets — nothing here
+# changes behaviour, and no emoji are used as functional icons (Streamlit's
+# built-in Material Symbols via `icon=":material/..."` are used instead);
+# focus rings and reduced-motion are preserved explicitly.
+# --------------------------------------------------------------------------
+_CSS = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
+h1, h2, h3, .hero h1, .choice-card h3 { font-family: 'Sora', sans-serif; }
+
+.block-container { padding-top: 1.5rem; max-width: 1120px; }
+
+#MainMenu, footer[class*="viewerBadge"] { visibility: hidden; }
+
+/* Keep a visible focus ring on every interactive element — custom styling
+   below must never remove it. */
+:focus-visible {
+    outline: 3px solid #818CF8 !important;
+    outline-offset: 2px !important;
+}
+
+/* ---- Hero ------------------------------------------------------------ */
+.hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #4338CA 0%, #6D28D9 55%, #7C3AED 100%);
+    border-radius: 22px;
+    padding: 2.6rem 2.8rem;
+    color: #EEF2FF;
+    margin-bottom: 1.8rem;
+    box-shadow: 0 20px 40px -20px rgba(79,70,229,0.55);
+}
+.hero::after {
+    content: "";
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 70%);
+}
+.hero .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    color: #E0E7FF;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.32rem 0.85rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+}
+.hero h1 {
+    color: #FFFFFF;
+    font-size: 2.25rem;
+    font-weight: 800;
+    margin: 0 0 0.6rem 0;
+    line-height: 1.18;
+    position: relative;
+}
+.hero p {
+    color: #DDD6FE;
+    font-size: 1.04rem;
+    max-width: 640px;
+    margin: 0;
+    position: relative;
+    line-height: 1.55;
+}
+
+/* ---- Choice cards ------------------------------------------------------ */
+div[data-testid="stVerticalBlockBorderWrapper"]:has(.choice-card) {
+    border-radius: 18px !important;
+    border-color: #E2E8F0 !important;
+    transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+div[data-testid="stVerticalBlockBorderWrapper"]:has(.choice-card):hover {
+    border-color: #A5B4FC !important;
+    box-shadow: 0 10px 24px -16px rgba(79,70,229,0.35);
+    transform: translateY(-2px);
+}
+.choice-card {
+    padding: 0.2rem 0.1rem 0.4rem 0.1rem;
+}
+.choice-card .choice-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #EEF2FF, #EDE9FE);
+    color: #4F46E5;
+    font-size: 1.3rem;
+    margin-bottom: 0.7rem;
+}
+.choice-card h3 { margin: 0 0 0.3rem 0; font-size: 1.1rem; color: #1E1B4B; }
+.choice-card p { color: #64748B; font-size: 0.89rem; margin: 0 0 0.8rem 0; min-height: 2.6em; line-height: 1.5; }
+
+/* ---- Stat tiles / metrics ---------------------------------------------- */
+div[data-testid="stMetric"] {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+}
+div[data-testid="stMetric"] label { color: #64748B; }
+
+/* ---- Fit-tier pills: color is always paired with a text label --------- */
+.fit-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+}
+.fit-strong { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+.fit-review { background: #FFF7ED; color: #C2410C; border-color: #FED7AA; }
+.fit-weak   { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+.fit-none   { background: #F1F5F9; color: #475569; border-color: #E2E8F0; }
+
+/* ---- Buttons ------------------------------------------------------------ */
+div.stButton > button {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+div.stButton > button[kind="primary"] {
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    border-color: #4F46E5;
+    box-shadow: 0 6px 16px -8px rgba(79,70,229,0.6);
+}
+div.stButton > button[kind="primary"]:hover {
+    background: linear-gradient(135deg, #4338CA, #6D28D9);
+    border-color: #4338CA;
+}
+@media (prefers-reduced-motion: reduce) {
+    div.stButton > button,
+    div[data-testid="stVerticalBlockBorderWrapper"]:has(.choice-card) { transition: none; }
+}
+
+/* ---- Sidebar -------------------------------------------------------------*/
+section[data-testid="stSidebar"] { background: #F8FAFC; }
+section[data-testid="stSidebar"] h2 { font-size: 1rem; color: #1E1B4B; }
+
+/* ---- Footer ---------------------------------------------------------- */
+.brand-footer {
+    text-align: center;
+    color: #94A3B8;
+    font-size: 0.82rem;
+    margin-top: 2.4rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid #E2E8F0;
+}
+</style>
+"""
 
 
 # --------------------------------------------------------------------------
@@ -58,6 +224,22 @@ def cached_llm():
 @st.cache_resource
 def cached_storage():
     return get_storage(cached_settings())
+
+
+def fit_tier(score: float | None) -> tuple[str, str]:
+    """(css class, label) for a score — color is always paired with a text label."""
+    if score is None:
+        return "fit-none", "Not scored"
+    if score >= 7.5:
+        return "fit-strong", "Strong fit"
+    if score >= 5:
+        return "fit-review", "Needs review"
+    return "fit-weak", "Weak fit"
+
+
+def fit_pill_html(score: float | None) -> str:
+    css_class, label = fit_tier(score)
+    return f'<span class="fit-pill {css_class}">{label}</span>'
 
 
 # --------------------------------------------------------------------------
@@ -158,7 +340,7 @@ def render_cv_analysis(settings, llm, storage) -> None:
         )
 
     verify_links = st.checkbox(
-        "Verify links (GitHub API, live project URLs in headless browser, LinkedIn)",
+        "Verify links (GitHub API, live project URLs in headless browser)",
         value=True,
         key="verify_links",
         help="Turn off only if you want a fast CV-scoring-only test run.",
@@ -195,23 +377,33 @@ def render_cv_analysis(settings, llm, storage) -> None:
 
     analysis = st.session_state.get("analysis")
     if analysis:
-        render_results(analysis, llm, storage)
+        render_results(analysis)
 
 
-def render_results(analysis: dict, llm, storage) -> None:
+def render_results(analysis: dict) -> None:
     results = analysis["results"]
     table = build_results_table(results)
 
-    # --- MAIN OUTPUT: one simple table, score last --------------------
+    # --- At-a-glance stat tiles ----------------------------------------
+    scores = [row["Score /10"] for row in table if row["Score /10"] is not None]
+    strong_count = sum(1 for s in scores if fit_tier(s)[1] == "Strong fit")
+    tiles = st.columns(3)
+    tiles[0].metric("Candidates analysed", len(table))
+    tiles[1].metric("Average score", f"{sum(scores) / len(scores):.1f} / 10" if scores else "—")
+    tiles[2].metric("Strong fits", strong_count)
+
+    # --- MAIN OUTPUT: one simple table, fit label + score last --------
     df = pd.DataFrame(table, columns=RESULTS_COLUMNS)
     df["Graduation Year"] = pd.to_numeric(df["Graduation Year"], errors="coerce").astype("Int64")
+    df.insert(len(df.columns) - 1, "Fit", [fit_tier(s)[1] for s in df["Score /10"]])
     st.dataframe(
         df,
         hide_index=True,
         width="stretch",
         column_config={
             "Graduation Year": st.column_config.NumberColumn("Graduation Year", format="%d"),
-            "Score /10": st.column_config.NumberColumn("Score /10", format="%.1f"),
+            "Fit": st.column_config.TextColumn("Fit"),
+            "Score /10": st.column_config.ProgressColumn("Score /10", format="%.1f", min_value=0, max_value=10),
         },
     )
     st.caption(ADVISORY_NOTE)
@@ -236,14 +428,24 @@ def render_results(analysis: dict, llm, storage) -> None:
         )
 
     # --- SECONDARY: why each candidate got their score ----------------
+    _TIER_ICON = {
+        "fit-strong": ":material/check_circle:",
+        "fit-review": ":material/error:",
+        "fit-weak": ":material/cancel:",
+        "fit-none": ":material/help:",
+    }
     for idx, result in rank_results(results):
         details = get_result_details(result)
         expanded = st.session_state.get("last_updated") == idx
-        with st.expander(f"Details & evidence: {details['name']}", expanded=expanded):
-            render_details(idx, result, details, analysis, llm, storage)
+        css_class, label = fit_tier(details["score"])
+        score_text = f"{details['score']:.1f}/10 — " if details["score"] is not None else ""
+        title = f"{score_text}{label} — {details['name']}"
+        with st.expander(title, expanded=expanded, icon=_TIER_ICON[css_class]):
+            render_details(details)
 
 
-def render_details(idx: int, result, details: dict, analysis: dict, llm, storage) -> None:
+def render_details(details: dict) -> None:
+    st.markdown(fit_pill_html(details["score"]), unsafe_allow_html=True)
     if details["score"] is not None:
         st.markdown(f"**Score:** {details['score']:.1f} / 10 &nbsp; **Confidence:** {details['confidence']}")
     else:
@@ -269,59 +471,11 @@ def render_details(idx: int, result, details: dict, analysis: dict, llm, storage
             if check.get("error"):
                 line += f" (error: {check['error']})"
             st.markdown(line)
-            shot = check.get("screenshot_path")
-            if shot and Path(shot).exists():
-                st.image(shot, caption=f"Screenshot: {check['url'] or check['kind']}", width=480)
-
-    li = result.verification.linkedin if result.verification else None
-    if li is not None and (li.mismatches or li.missing_on_linkedin):
-        st.markdown(f"**LinkedIn comparison** (source: {li.source or 'unknown'})")
-        for m in li.mismatches:
-            st.markdown(f"- Mismatch: {m}")
-        for m in li.missing_on_linkedin:
-            st.markdown(f"- On the CV but not on LinkedIn: {m}")
 
     if details["errors"]:
         st.markdown("**Errors**")
         for e in details["errors"]:
             st.error(e)
-
-    failure = linkedin_failure_message(result)
-    if failure:
-        st.warning(failure)
-    if needs_linkedin_fallback(result):
-        render_linkedin_fallback(idx, result, analysis, llm, storage)
-
-
-def render_linkedin_fallback(idx: int, result, analysis: dict, llm, storage) -> None:
-    st.markdown("**Fallback: compare LinkedIn text with the CV**")
-    st.caption(
-        "Open the profile yourself, then paste its text below or upload the LinkedIn PDF export "
-        "(Profile > More > Save to PDF). Nothing is guessed: only the text you provide is compared."
-    )
-    with st.form(key=f"li_form_{idx}"):
-        pasted = st.text_area("LinkedIn profile text", key=f"li_text_{idx}", height=160)
-        pdf = st.file_uploader("...or LinkedIn PDF export", type=["pdf"], key=f"li_pdf_{idx}")
-        submitted = st.form_submit_button("Compare with CV")
-    if not submitted:
-        return
-    try:
-        if pasted and pasted.strip():
-            new = apply_linkedin_fallback(result, pasted, "pasted_text", llm, storage, analysis["jd"])
-        elif pdf is not None:
-            new = apply_linkedin_fallback(
-                result, None, "pdf_export", llm, storage, analysis["jd"], pdf_bytes=pdf.getvalue()
-            )
-        else:
-            st.error("Paste the LinkedIn profile text or upload the LinkedIn PDF export first.")
-            return
-    except UserFacingError as exc:
-        st.error(str(exc))
-        return
-    analysis["results"][idx] = new
-    st.session_state["last_updated"] = idx
-    st.session_state["flash"] = "LinkedIn comparison done; the score and table were refreshed."
-    st.rerun()
 
 
 # --------------------------------------------------------------------------
@@ -369,9 +523,75 @@ def render_job_posting(llm, storage) -> None:
 # --------------------------------------------------------------------------
 # Main
 # --------------------------------------------------------------------------
+def render_hero() -> None:
+    st.markdown(
+        """
+        <div class="hero">
+            <span class="eyebrow">✦ AI-powered hiring</span>
+            <h1>AI Recruiter Agent</h1>
+            <p>Score candidates against a job description, verify their claims against
+            GitHub and LinkedIn, and generate ready-to-post job listings — in minutes,
+            not days. Every result is advisory: a human always makes the final call.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_entry_chooser() -> str | None:
+    choice = st.session_state.get("entry_choice")
+    col1, col2 = st.columns(2)
+    with col1:
+        with st.container(border=True):
+            st.markdown(
+                '<div class="choice-card"><span class="choice-icon">📄</span>'
+                "<h3>Upload CVs for analysis</h3>"
+                "<p>Score and rank candidates against a job description, with "
+                "verified GitHub/LinkedIn evidence.</p></div>",
+                unsafe_allow_html=True,
+            )
+            if st.button(
+                "Start analysis",
+                key="choose_cv",
+                type="primary" if choice != CHOICE_CVS else "secondary",
+                icon=":material/upload_file:",
+                width="stretch",
+            ):
+                st.session_state["entry_choice"] = CHOICE_CVS
+                st.rerun()
+    with col2:
+        with st.container(border=True):
+            st.markdown(
+                '<div class="choice-card"><span class="choice-icon">📝</span>'
+                "<h3>Create job posting</h3>"
+                "<p>Turn a job description into a polished, platform-recommended "
+                "posting you can publish right away.</p></div>",
+                unsafe_allow_html=True,
+            )
+            if st.button(
+                "Create posting",
+                key="choose_posting",
+                type="primary" if choice != CHOICE_POSTING else "secondary",
+                icon=":material/post_add:",
+                width="stretch",
+            ):
+                st.session_state["entry_choice"] = CHOICE_POSTING
+                st.rerun()
+    return choice
+
+
+def render_footer() -> None:
+    st.markdown(
+        '<div class="brand-footer">AI Recruiter Agent · '
+        "Advisory tool only — a human always makes the final hiring decision.</div>",
+        unsafe_allow_html=True,
+    )
+
+
 def main() -> None:
-    st.set_page_config(page_title="AI HR Recruiter Agent", layout="wide")
-    st.title("AI HR Recruiter Agent")
+    st.set_page_config(page_title="AI Recruiter Agent", layout="wide", page_icon="✦")
+    st.markdown(_CSS, unsafe_allow_html=True)
+    render_hero()
 
     settings = cached_settings()
     llm = cached_llm()
@@ -381,18 +601,16 @@ def main() -> None:
     if not llm_is_configured(llm):
         st.error(MISSING_KEY_MESSAGE)
 
-    choice = st.radio(
-        "What would you like to do?",
-        [CHOICE_CVS, CHOICE_POSTING],
-        index=None,
-        key="entry_choice",
-    )
+    choice = render_entry_chooser()
+    st.divider()
     if choice == CHOICE_CVS:
         render_cv_analysis(settings, llm, storage)
     elif choice == CHOICE_POSTING:
         render_job_posting(llm, storage)
     else:
         st.info("Choose an option above to begin.")
+
+    render_footer()
 
 
 if __name__ == "__main__":

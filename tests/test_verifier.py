@@ -1,5 +1,5 @@
 """Tests for agents/verifier.py: GitHub (respx), real headless Chromium against local
-fixture pages (SSRF guard bypassed only for 127.0.0.1), LinkedIn, SSRF guard."""
+fixture pages (SSRF guard bypassed only for 127.0.0.1), SSRF guard."""
 from __future__ import annotations
 
 import dataclasses
@@ -16,11 +16,8 @@ import respx
 import agents.verifier as verifier
 from agents.verifier import (
     check_github,
-    check_linkedin,
     check_project_url,
     check_project_urls,
-    compare_linkedin_text,
-    linkedin_pdf_to_text,
     verify_candidate,
 )
 from agents.verifier_browser import launch_browser
@@ -383,7 +380,7 @@ def project() -> CVProject:
 
 
 # =========================================================================== project URLs (real Chromium)
-def test_working_page_is_verified_with_screenshot(server, browser, settings, project):
+def test_working_page_is_verified_without_screenshot(server, browser, settings, project):
     url = f"{server}/working.html"
     chk = check_project_url(url, settings, browser=browser, project=project, allow_hosts=LOCAL)
     assert chk.kind == "project_url"
@@ -393,9 +390,7 @@ def test_working_page_is_verified_with_screenshot(server, browser, settings, pro
     assert chk.evidence["visible_text_length"] > 100
     assert chk.evidence["final_url"] == url
     assert chk.evidence["page_errors"] == []
-    assert chk.screenshot_path and Path(chk.screenshot_path).is_file()
-    assert Path(chk.screenshot_path).parent == Path(settings.screenshot_dir)
-    assert Path(chk.screenshot_path).stat().st_size > 500
+    assert chk.screenshot_path is None
     assert "Opened" in chk.summary and "HTTP 200" in chk.summary
 
 
@@ -412,7 +407,7 @@ def test_blank_page_fails(server, browser, settings, project):
     chk = check_project_url(f"{server}/blank.html", settings, browser=browser, project=project, allow_hosts=LOCAL)
     assert chk.status == CheckStatus.FAILED
     assert "blank" in chk.summary.lower()
-    assert chk.screenshot_path
+    assert chk.screenshot_path is None
 
 
 def test_http_404_fails(server, browser, settings):
@@ -533,204 +528,6 @@ def test_check_project_urls_pairs_url_with_cv_project(server, browser, settings)
     assert checks[0].status == CheckStatus.MISMATCH
 
 
-# =========================================================================== LinkedIn (browser)
-def _li_profile(url: str | None, sample: CandidateProfile) -> CandidateProfile:
-    return sample.model_copy(update={"links": CandidateLinks(linkedin=url)})
-
-
-def test_linkedin_authwall_redirect_is_login_wall(server, browser, settings, sample_profile):
-    url = f"{server}/redirect-authwall"
-    res = check_linkedin(_li_profile(url, sample_profile), settings, browser=browser, allow_hosts=LOCAL)
-    assert res.status == CheckStatus.COULD_NOT_VERIFY
-    assert res.failure_reason == "login wall"
-    assert res.extracted is None
-    assert res.checks[0].summary == f"LinkedIn check failed: login wall — {url}"
-    assert res.checks[0].kind == "linkedin"
-    assert res.checks[0].evidence["final_url"].endswith("/authwall?trk=x")
-
-
-def test_linkedin_login_text_without_profile_content_is_login_wall(server, browser, settings, sample_profile):
-    url = f"{server}/linkedin_authwall.html"
-    res = check_linkedin(_li_profile(url, sample_profile), settings, browser=browser, allow_hosts=LOCAL)
-    assert res.failure_reason == "login wall"
-    assert res.extracted is None and res.mismatches == []
-
-
-def test_linkedin_999_is_blocked(server, browser, settings, sample_profile):
-    url = f"{server}/li-999"
-    res = check_linkedin(_li_profile(url, sample_profile), settings, browser=browser, allow_hosts=LOCAL)
-    assert res.failure_reason == "page blocked"
-    assert res.checks[0].summary == f"LinkedIn check failed: page blocked — {url}"
-
-
-def test_linkedin_blocked_text(server, browser, settings, sample_profile):
-    res = check_linkedin(_li_profile(f"{server}/li-blocked-text", sample_profile), settings,
-                         browser=browser, allow_hosts=LOCAL)
-    assert res.failure_reason == "page blocked"
-
-
-def test_linkedin_404_is_not_found(server, browser, settings, sample_profile):
-    res = check_linkedin(_li_profile(f"{server}/li-404", sample_profile), settings,
-                         browser=browser, allow_hosts=LOCAL)
-    assert res.failure_reason == "profile not found"
-    assert res.status == CheckStatus.COULD_NOT_VERIFY
-
-
-def test_linkedin_timeout(server, browser, settings, sample_profile):
-    s = dataclasses.replace(settings, page_timeout_ms=700)
-    res = check_linkedin(_li_profile(f"{server}/slow", sample_profile), s, browser=browser, allow_hosts=LOCAL)
-    assert res.failure_reason == "timed out"
-    assert res.extracted is None
-
-
-def test_linkedin_unsafe_url_is_refused(server, browser, settings, sample_profile):
-    res = check_linkedin(_li_profile(f"{server}/in/asha", sample_profile), settings, browser=browser)
-    assert res.status == CheckStatus.COULD_NOT_VERIFY
-    assert res.failure_reason.startswith("URL refused as unsafe")
-
-
-def test_linkedin_not_provided(browser, settings, sample_profile):
-    res = check_linkedin(_li_profile(None, sample_profile), settings, browser=browser)
-    assert res.status == CheckStatus.NOT_PROVIDED and res.checks == []
-
-
-def test_linkedin_matching_profile_is_verified(server, browser, settings, sample_profile):
-    url = f"{server}/in/asha"
-    res = check_linkedin(_li_profile(url, sample_profile), settings, browser=browser, allow_hosts=LOCAL)
-    assert res.status == CheckStatus.VERIFIED, (res.mismatches, res.missing_on_linkedin)
-    assert res.source == "browser"
-    assert res.mismatches == [] and res.missing_on_linkedin == []
-    assert res.extracted["education"][0]["graduation_year"] == 2019
-    assert "Docker" in res.extracted["skills"]
-    assert res.checks[0].screenshot_path and Path(res.checks[0].screenshot_path).is_file()
-    assert res.checks[0].evidence["http_status"] == 200
-
-
-def test_linkedin_different_profile_reports_mismatch_and_missing(server, browser, settings, sample_profile):
-    url = f"{server}/in/asha-different"
-    res = check_linkedin(_li_profile(url, sample_profile), settings, browser=browser, allow_hosts=LOCAL)
-    assert res.status == CheckStatus.MISMATCH
-    assert any("Graduation year" in m and "2019" in m and "2020" in m for m in res.mismatches)
-    assert "Company: Globex" in res.missing_on_linkedin
-    assert "Skill: Docker" in res.missing_on_linkedin
-
-
-# =========================================================================== compare_linkedin_text
-_LI_TEXT = """Asha Verma
-Backend Engineer at Acme Corp
-Experience
-Backend Engineer
-Acme Corp
-Jun 2021 - Aug 2024
-Education
-NIT Trichy
-B.Tech Computer Science
-2015 - 2020
-Skills
-Python
-FastAPI
-PostgreSQL
-Docker
-AWS
-"""
-
-
-def test_compare_text_graduation_year_mismatch_and_missing_company(sample_profile):
-    res = compare_linkedin_text(sample_profile, _LI_TEXT, source="pasted_text")
-    assert res.status == CheckStatus.MISMATCH
-    assert res.source == "pasted_text"
-    assert res.mismatches == ["Graduation year (NIT Trichy): CV says 2019, LinkedIn shows 2020"]
-    assert "Company: Globex" in res.missing_on_linkedin
-    assert "Job title: Junior Developer" in res.missing_on_linkedin
-    assert not any(s.startswith("Skill:") for s in res.missing_on_linkedin)
-    assert res.extracted["education"][0]["graduation_year"] == 2020
-    assert res.checks[0].kind == "linkedin" and res.checks[0].status == CheckStatus.MISMATCH
-
-
-def test_compare_text_verified_when_everything_matches(sample_profile):
-    text = _LI_TEXT.replace("2015 - 2020", "2015 - 2019") + "Globex\nJunior Developer\nJul 2019 - May 2021\n"
-    res = compare_linkedin_text(sample_profile, text, source="pdf_export", url="https://linkedin.com/in/x")
-    assert res.status == CheckStatus.VERIFIED, res.mismatches
-    assert res.mismatches == [] and res.missing_on_linkedin == []
-    assert res.url == "https://linkedin.com/in/x"
-
-
-def test_compare_text_title_and_date_mismatch(sample_profile):
-    text = (
-        "Asha Verma\nExperience\nStaff Architect\nAcme Corp\nJan 2018 - Dec 2019\n"
-        "Education\nNIT Trichy\n2015 - 2019\n"
-    )
-    res = compare_linkedin_text(sample_profile, text, source="pasted_text")
-    assert res.status == CheckStatus.MISMATCH
-    assert any(m.startswith("Job title at Acme Corp") and "Backend Engineer" in m for m in res.mismatches)
-    assert any(m.startswith("Dates at Acme Corp") and "2021" in m for m in res.mismatches)
-
-
-def test_compare_text_never_invents_values():
-    profile = CandidateProfile(
-        name="Zed Zimmer", skills=["Rust"],
-        experience=[ExperienceEntry(title="CTO", company="Hooli", start="2020", end="2022")],
-        education=[EducationEntry(institution="MIT", qualification="PhD Physics", graduation_year=2010)],
-    )
-    res = compare_linkedin_text(profile, "Some unrelated text about gardening and tomatoes, nothing else.",
-                                source="pasted_text")
-    assert res.status == CheckStatus.VERIFIED  # nothing contradicts the CV...
-    assert res.extracted["positions"] == [] and res.extracted["education"] == []
-    assert res.extracted["skills"] == [] and res.extracted["name"] is None
-    for item in ("Name: Zed Zimmer", "Company: Hooli", "Job title: CTO", "Education: MIT",
-                 "Degree: PhD Physics", "Skill: Rust"):
-        assert item in res.missing_on_linkedin  # ...but everything is reported as missing
-
-
-def test_compare_empty_text_is_could_not_verify(sample_profile):
-    res = compare_linkedin_text(sample_profile, "  ", source="pasted_text")
-    assert res.status == CheckStatus.COULD_NOT_VERIFY
-    assert res.extracted is None and res.failure_reason
-
-
-def test_compare_with_llm_extraction(sample_profile, fake_llm):
-    fake_llm.queue(
-        {
-            "name": "Asha Verma",
-            "positions": [
-                {"title": "Principal Engineer", "company": "Acme Corp", "start": "Jun 2021", "end": "Aug 2024"},
-                {"title": "Wizard", "company": "Hogwarts", "start": "1990", "end": "1991"},  # hallucinated
-            ],
-            "skills": ["Python", "Kubernetes"],  # Kubernetes is not in the text
-            "education": [{"institution": "NIT Trichy", "qualification": None, "graduation_year": 2019}],
-        }
-    )
-    text = ("Asha Verma\nPrincipal Engineer\nAcme Corp\nJun 2021 - Aug 2024\nNIT Trichy\n2015 - 2019\n"
-            "B.Tech Computer Science\nPython\n")
-    res = compare_linkedin_text(sample_profile, text, source="pasted_text", llm=fake_llm)
-    assert res.extracted["method"] == "llm"
-    assert [p["company"] for p in res.extracted["positions"]] == ["Acme Corp"]  # hallucination dropped
-    assert "Kubernetes" not in res.extracted["skills"]
-    assert any("Job title at Acme Corp" in m and "Principal Engineer" in m for m in res.mismatches)
-    assert not any("Graduation" in m for m in res.mismatches)
-    assert "Asha Verma" in fake_llm.calls[0]["user"]
-    assert "null" in fake_llm.calls[0]["system"]
-
-
-def test_compare_llm_failure_falls_back_to_deterministic(sample_profile, fake_llm):
-    res = compare_linkedin_text(sample_profile, _LI_TEXT, source="pasted_text", llm=fake_llm)  # empty queue
-    assert res.extracted["method"] == "deterministic"
-    assert "llm_error" in res.checks[0].evidence
-    assert any("Graduation year" in m for m in res.mismatches)
-
-
-def test_linkedin_pdf_to_text_roundtrip():
-    import pymupdf
-
-    doc = pymupdf.open()
-    page = doc.new_page()
-    page.insert_text((72, 72), "Asha Verma\nExperience\nAcme Corp")
-    data = doc.tobytes()
-    doc.close()
-    text = linkedin_pdf_to_text(data)
-    assert "Asha Verma" in text and "Acme Corp" in text
-
-
 # =========================================================================== verify_candidate
 def test_verify_candidate_no_links_everything_not_provided(settings, monkeypatch):
     def boom(*a, **k):
@@ -739,7 +536,7 @@ def test_verify_candidate_no_links_everything_not_provided(settings, monkeypatch
     monkeypatch.setattr(verifier, "launch_browser", boom)
     report = verify_candidate(CandidateProfile(name="No Links", projects=[CVProject(name="thing")]), settings)
     assert report.github.status == CheckStatus.NOT_PROVIDED
-    assert report.linkedin.status == CheckStatus.NOT_PROVIDED
+    assert report.linkedin is None
     assert report.project_urls == []
     assert report.all_checks() == []
 
@@ -754,7 +551,6 @@ def test_verify_candidate_runs_all_checks_with_own_browser(server, settings, sam
         update={
             "links": CandidateLinks(
                 github="https://github.com/ashaverma",
-                linkedin=f"{server}/redirect-authwall",
                 project_urls=[f"{server}/working.html", f"{server}/status404"],
             ),
             "projects": [
@@ -772,9 +568,9 @@ def test_verify_candidate_runs_all_checks_with_own_browser(server, settings, sam
         ).result(timeout=60)
     assert report.github.status == CheckStatus.VERIFIED
     assert [c.status for c in report.project_urls] == [CheckStatus.VERIFIED, CheckStatus.FAILED]
-    assert report.linkedin.failure_reason == "login wall"
+    assert report.linkedin is None
     kinds = [c.kind for c in report.all_checks()]
-    assert kinds == ["github_profile", "github_repo", "github_repo", "project_url", "project_url", "linkedin"]
+    assert kinds == ["github_profile", "github_repo", "github_repo", "project_url", "project_url"]
 
 
 def test_verify_candidate_survives_check_crashes(settings, sample_profile, monkeypatch):
@@ -787,8 +583,7 @@ def test_verify_candidate_survives_check_crashes(settings, sample_profile, monke
     assert report.github.status == CheckStatus.COULD_NOT_VERIFY
     assert "kaboom" in report.github.checks[0].error
     assert report.project_urls[0].status == CheckStatus.COULD_NOT_VERIFY
-    assert report.linkedin.status == CheckStatus.COULD_NOT_VERIFY
-    assert report.linkedin.checks[0].summary.startswith("LinkedIn check failed:")
+    assert report.linkedin is None
 
 
 # =========================================================================== extra safety

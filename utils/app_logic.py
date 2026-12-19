@@ -10,18 +10,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
-from agents.cv_analyzer import analyze_batch, parse_jd, score_candidate
+from agents.cv_analyzer import analyze_batch, parse_jd
 from agents.job_poster import extract_jd_fields, generate_posting, recommend_platform, search_web
-from agents.verifier import compare_linkedin_text, linkedin_pdf_to_text, verify_candidate
+from agents.verifier import verify_candidate
 from utils.config import Settings
 from utils.llm import LLMError, LLMNotConfiguredError
 from utils.parser import ParseError, extract_text_and_links
 from utils.schemas import (
     CandidateResult,
-    CheckStatus,
     JobDescription,
     JobPosting,
-    LinkedInResult,
     PlatformRecommendation,
     VerificationReport,
 )
@@ -74,9 +72,6 @@ MISSING_KEY_MESSAGE = (
     "`GROQ_API_KEY=`, save the file and restart the app. "
     "(A free key can be created at https://console.groq.com/keys.)"
 )
-
-_UNVERIFIED = (CheckStatus.COULD_NOT_VERIFY, CheckStatus.FAILED)
-
 
 class UserFacingError(Exception):
     """An error whose message is safe and useful to show to the recruiter as-is."""
@@ -233,21 +228,6 @@ def unreadable_results(results: list[CandidateResult]) -> list[CandidateResult]:
     return [r for r in results if r.score is None]
 
 
-def linkedin_failure_message(result: CandidateResult) -> str | None:
-    """'LinkedIn check failed: <reason> — <url>' when the LinkedIn check could not be completed."""
-    li = result.verification.linkedin if result.verification else None
-    if li is None or li.status not in _UNVERIFIED:
-        return None
-    reason = li.failure_reason or "unknown reason"
-    url = li.url or result.profile.links.linkedin
-    return f"LinkedIn check failed: {reason}" + (f" — {url}" if url else "")
-
-
-def needs_linkedin_fallback(result: CandidateResult) -> bool:
-    """Offer the paste / PDF fallback when a LinkedIn check was attempted but could not be completed."""
-    return linkedin_failure_message(result) is not None
-
-
 def _fallback_result_details(result: CandidateResult) -> dict:
     score = result.score
     checks = result.verification.all_checks() if result.verification else []
@@ -279,55 +259,6 @@ def get_result_details(result: CandidateResult) -> dict:
     if _result_details is not None:
         return _result_details(result)
     return _fallback_result_details(result)
-
-
-def apply_linkedin_fallback(
-    result: CandidateResult,
-    text: str | None,
-    source: str,
-    llm: Any,
-    storage: Storage | None,
-    jd: JobDescription,
-    *,
-    pdf_bytes: bytes | None = None,
-    candidate_id: str | None = None,
-) -> CandidateResult:
-    """Compare pasted LinkedIn text (or a LinkedIn PDF export) with the CV and re-score.
-
-    `source` is "pasted_text" or "pdf_export". With pdf_bytes the PDF is converted to text first.
-    Returns a new CandidateResult: verification.linkedin is replaced, every new link check is
-    logged via storage.log_link_check, and the score is recomputed. The input is not modified.
-    """
-    if source not in ("pasted_text", "pdf_export"):
-        raise ValueError(f"unknown LinkedIn fallback source: {source!r}")
-    if pdf_bytes is not None:
-        try:
-            text = linkedin_pdf_to_text(pdf_bytes)
-        except Exception as exc:  # noqa: BLE001 - bad/corrupt PDF
-            raise UserFacingError(f"Could not read the LinkedIn PDF: {exc}") from exc
-    if not text or len(text.strip()) < 20:
-        raise UserFacingError(
-            "There is no LinkedIn text to compare. Paste the profile text or upload the LinkedIn PDF export."
-        )
-
-    li: LinkedInResult = compare_linkedin_text(
-        result.profile, text, source=source, llm=llm, url=result.profile.links.linkedin  # type: ignore[arg-type]
-    )
-    if storage is not None:
-        for check in li.checks:
-            try:
-                storage.log_link_check(candidate_id, check)
-            except Exception as exc:  # noqa: BLE001 - logging must not lose the comparison
-                logger.warning("Could not log LinkedIn check: %s", exc)
-
-    verification = (result.verification or VerificationReport()).model_copy(update={"linkedin": li})
-    new = result.model_copy(update={"verification": verification}, deep=True)
-    try:
-        new.score = score_candidate(new.profile, jd, verification, llm)
-    except Exception as exc:  # noqa: BLE001 - keep the old score, say so
-        logger.warning("Re-scoring failed: %s", exc)
-        new.errors.append(f"Re-scoring after the LinkedIn comparison failed: {type(exc).__name__}: {exc}")
-    return new
 
 
 # --------------------------------------------------------------------------

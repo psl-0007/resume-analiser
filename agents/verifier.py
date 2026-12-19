@@ -1,8 +1,7 @@
-"""Link verification: GitHub, live project URLs (headless browser) and LinkedIn.
+"""Link verification: GitHub and live project URLs (headless browser, no screenshots).
 
 Public API:
-    verify_candidate, check_github, check_project_url, check_project_urls,
-    check_linkedin, compare_linkedin_text, linkedin_pdf_to_text
+    verify_candidate, check_github, check_project_url, check_project_urls
 
 Candidate URLs are untrusted: see agents/verifier_safety.py (SSRF guard) and
 agents/verifier_browser.py (isolated contexts, no downloads, timeouts).
@@ -18,11 +17,6 @@ from pydantic import BaseModel
 
 from agents.verifier_browser import PageResult, launch_browser, open_page
 from agents.verifier_github import check_github, is_github_host
-from agents.verifier_linkedin import (
-    check_linkedin,
-    compare_linkedin_text,
-    linkedin_pdf_to_text,
-)
 from agents.verifier_safety import normalize_url
 from utils.config import Settings
 from utils.schemas import (
@@ -31,7 +25,6 @@ from utils.schemas import (
     CVProject,
     GitHubResult,
     LinkCheck,
-    LinkedInResult,
     VerificationReport,
 )
 
@@ -40,11 +33,8 @@ logger = logging.getLogger(__name__)
 __all__ = [
     "MAX_PROJECT_URLS",
     "check_github",
-    "check_linkedin",
     "check_project_url",
     "check_project_urls",
-    "compare_linkedin_text",
-    "linkedin_pdf_to_text",
     "verify_candidate",
 ]
 
@@ -154,7 +144,7 @@ def _check_project_url(url, settings, *, browser, project, llm, allow_hosts) -> 
             summary=f"{url} is a github.com URL; it is covered by the GitHub check, not opened here.",
             evidence={"skipped": "github.com URL"},
         )
-    page = open_page(browser, url, settings, allow_hosts=allow_hosts)
+    page = open_page(browser, url, settings, allow_hosts=allow_hosts, screenshot=False)
     evidence = _page_evidence(page)
     secs = settings.page_timeout_ms / 1000
 
@@ -262,10 +252,10 @@ def check_project_url(
     llm=None,
     allow_hosts: Iterable[str] | None = None,
 ) -> LinkCheck:
-    """Open one project URL in headless Chromium and report what was found."""
+    """Open one project URL in headless Chromium and report what was found (no screenshot)."""
     try:
         return _check_project_url(
-            url, settings, browser=browser, project=project, llm=llm, allow_hosts=allow_hosts
+            url, settings, browser=browser, project=project, llm=llm, allow_hosts=allow_hosts,
         )
     except Exception as exc:  # noqa: BLE001
         logger.exception("project URL check crashed for %s", url)
@@ -290,7 +280,10 @@ def check_project_urls(
     allow_hosts: Iterable[str] | None = None,
     max_urls: int = MAX_PROJECT_URLS,
 ) -> list[LinkCheck]:
-    """Check each (deduplicated, non-github.com) URL; at most `max_urls` are opened."""
+    """Check each (deduplicated, non-github.com) URL; at most `max_urls` are opened.
+
+    No screenshots are taken; only the URL is opened and its content checked.
+    """
     unique: list[str] = []
     seen: set[str] = set()
     for u in urls:
@@ -341,7 +334,7 @@ def verify_candidate(
     browser=None,
     allow_hosts: Iterable[str] | None = None,
 ) -> VerificationReport:
-    """Run GitHub, project-URL and LinkedIn checks. Never raises for a failing check.
+    """Run GitHub and project-URL checks. Never raises for a failing check.
 
     Does not write to storage. If `browser` is None a headless Chromium is
     launched once for the whole candidate (only if there is something to open)
@@ -361,9 +354,7 @@ def verify_candidate(
         )
 
     urls = _collect_project_urls(profile)
-    linkedin_url = (profile.links.linkedin or "").strip()
-    if not urls and not linkedin_url:
-        report.linkedin = LinkedInResult(status=CheckStatus.NOT_PROVIDED)
+    if not urls:
         return report
 
     pw = None
@@ -383,22 +374,11 @@ def verify_candidate(
                           summary=f"Could not open {u}: {msg}", error=msg)
                 for u in urls
             ]
-            if linkedin_url:
-                reason = "browser unavailable"
-                report.linkedin = LinkedInResult(
-                    url=linkedin_url, status=CheckStatus.COULD_NOT_VERIFY, failure_reason=reason,
-                    source="browser",
-                    checks=[LinkCheck(kind="linkedin", url=linkedin_url, status=CheckStatus.COULD_NOT_VERIFY,
-                                      summary=f"LinkedIn check failed: {reason} — {linkedin_url}", error=msg)],
-                )
-            else:
-                report.linkedin = LinkedInResult(status=CheckStatus.NOT_PROVIDED)
             return report
 
         report.project_urls = check_project_urls(
             urls, settings, browser=browser, projects=profile.projects, llm=llm, allow_hosts=allow_hosts
         )
-        report.linkedin = check_linkedin(profile, settings, browser=browser, llm=llm, allow_hosts=allow_hosts)
     finally:
         if own_browser:
             try:

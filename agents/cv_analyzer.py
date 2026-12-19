@@ -42,7 +42,6 @@ logger = logging.getLogger(__name__)
 PENALTY_UNMATCHED_PROJECT = 0.5  # per CV project with no matching repo on a checked GitHub profile
 PENALTY_FORK_PROJECT = 0.5  # per CV project whose matching repo is only a fork (not own work)
 PENALTY_DEAD_PROJECT_URL = 0.5  # per project URL that is dead / error page / blank
-PENALTY_LINKEDIN_MISMATCH = 0.3  # flat, once, when LinkedIn contradicts the CV
 MAX_VERIFICATION_PENALTY = 3.0  # cap on the total of all verification penalties
 MAX_PROJECT_URLS = 15  # per CV; more than this are ignored before verification
 
@@ -257,7 +256,6 @@ def _verification_adjustments(
       * CV project with no matching repo, when the GitHub profile was actually read
       * matched repo that is a fork (not counted as own work)
       * project URL that is dead / error / blank (status FAILED)
-      * LinkedIn mismatch (small, flat)
     Missing links and checks that could not run lower confidence only, never the score.
     """
     penalty = 0.0
@@ -341,30 +339,6 @@ def _verification_adjustments(
         if unverifiable:
             steps += 1
             notes.append("Project URLs could not all be verified; confidence lowered (score not affected).")
-
-    # --- LinkedIn -----------------------------------------------------
-    li = verification.linkedin
-    li_state = _source_state(bool(profile.links.linkedin), li.status if li else None)
-    if li is not None and li_state == "ok":
-        if li.status == CheckStatus.MISMATCH or li.mismatches:
-            penalty += PENALTY_LINKEDIN_MISMATCH
-            notes.append(
-                f"Score adjustment -{_fmt_pts(PENALTY_LINKEDIN_MISMATCH)}: LinkedIn profile does "
-                "not match the CV."
-            )
-            for mm in li.mismatches:
-                notes.append(f"LinkedIn mismatch: {mm}")
-        for item in li.missing_on_linkedin:
-            notes.append(f"On CV but not on LinkedIn: {item}")
-    elif li_state == "missing":
-        steps += 1
-        notes.append("No LinkedIn link provided; confidence lowered (score not affected).")
-    else:
-        steps += 1
-        why = (li.failure_reason if li and li.failure_reason else None) or (
-            li.status.value if li else "not checked"
-        )
-        notes.append(f"LinkedIn could not be verified ({why}); confidence lowered (score not affected).")
 
     return penalty, notes, steps
 
@@ -461,14 +435,8 @@ def _experience_cell(profile: CandidateProfile) -> str:
 
 
 def _linkedin_cell(result: CandidateResult) -> str:
-    li = result.verification.linkedin if result.verification else None
-    url = (li.url if li and li.url else None) or result.profile.links.linkedin
-    if not url:
-        return "Not provided"
-    # Anything short of a real read of the profile is shown as unverified (never silently ok).
-    if li is None or li.status not in (CheckStatus.VERIFIED, CheckStatus.MISMATCH):
-        return f"{url} (could not be verified)"
-    return url
+    # LinkedIn is not verified; this is the link as given on the CV, nothing more.
+    return result.profile.links.linkedin or "Not provided"
 
 
 def _github_cell(result: CandidateResult) -> str:

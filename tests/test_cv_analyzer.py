@@ -211,43 +211,6 @@ def test_score_dead_project_url_lowers_score(fake_llm, sample_profile, sample_jd
     assert r.confidence == "high"
 
 
-def test_score_linkedin_mismatch_small_penalty_and_notes(fake_llm, sample_profile, sample_jd):
-    v = good_verification(sample_profile)
-    v.linkedin = LinkedInResult(
-        url=sample_profile.links.linkedin,
-        status=CheckStatus.MISMATCH,
-        mismatches=["Company differs: CV says Acme Corp, LinkedIn says Hooli"],
-        missing_on_linkedin=["AWS certification"],
-    )
-    fake_llm.queue(fit(8.0))
-    r = score_candidate(sample_profile, sample_jd, v, fake_llm)
-    assert r.score == pytest.approx(8.0 - cva.PENALTY_LINKEDIN_MISMATCH)
-    assert cva.PENALTY_LINKEDIN_MISMATCH < cva.PENALTY_UNMATCHED_PROJECT  # "small"
-    assert any("Hooli" in n for n in r.verification_notes)
-    assert any("AWS certification" in n for n in r.verification_notes)
-
-
-@pytest.mark.parametrize(
-    "status", [CheckStatus.COULD_NOT_VERIFY, CheckStatus.FAILED, CheckStatus.NOT_PROVIDED]
-)
-def test_linkedin_unverifiable_lowers_confidence_not_score(fake_llm, sample_profile, sample_jd, status):
-    verified = good_verification(sample_profile)
-    fake_llm.queue(fit(7.0))
-    base = score_candidate(sample_profile, sample_jd, verified, fake_llm)
-
-    blocked = good_verification(sample_profile)
-    blocked.linkedin = LinkedInResult(
-        url=sample_profile.links.linkedin, status=status, failure_reason="login wall"
-    )
-    fake_llm.queue(fit(7.0))
-    r = score_candidate(sample_profile, sample_jd, blocked, fake_llm)
-
-    assert r.score == base.score == 7.0
-    assert base.confidence == "high"
-    assert r.confidence == "medium"
-    assert any("LinkedIn" in n for n in r.verification_notes)
-
-
 def test_missing_links_lower_confidence_only(fake_llm, sample_jd):
     profile = CandidateProfile(name="No Links", skills=["Python"])
     verification = VerificationReport()  # nothing provided/checked
@@ -336,16 +299,14 @@ def test_table_cells_full_profile(sample_profile):
     assert row["Score /10"] == 8.0
 
 
-def test_table_linkedin_and_github_suffixes(sample_profile):
+def test_table_github_suffixes(sample_profile):
     v = good_verification(sample_profile)
-    v.linkedin = LinkedInResult(url=sample_profile.links.linkedin, status=CheckStatus.COULD_NOT_VERIFY)
     v.github = GitHubResult(
         profile_url=sample_profile.links.github,
         status=CheckStatus.FAILED,
         checks=[check("github_profile", CheckStatus.FAILED, sample_profile.links.github, error="HTTP 404 Not Found")],
     )
     row = build_results_table([CandidateResult(profile=sample_profile, verification=v)])[0]
-    assert row["LinkedIn"] == "https://www.linkedin.com/in/ashaverma (could not be verified)"
     assert row["GitHub"] == "https://github.com/ashaverma (not found)"
 
     # Ambiguous FAILED without 404 -> (not verified), not falsely labeled (not found).
@@ -357,14 +318,20 @@ def test_table_linkedin_and_github_suffixes(sample_profile):
     row = build_results_table([CandidateResult(profile=sample_profile, verification=v)])[0]
     assert row["GitHub"] == "https://github.com/ashaverma (not verified)"
 
-    v.linkedin.status = CheckStatus.FAILED
-    row = build_results_table([CandidateResult(profile=sample_profile, verification=v)])[0]
-    assert row["LinkedIn"].endswith("(could not be verified)")
-
     # No verification at all: explicitly marked unverified (never silently treated as verified)
     row = build_results_table([CandidateResult(profile=sample_profile)])[0]
-    assert row["LinkedIn"] == "https://www.linkedin.com/in/ashaverma (could not be verified)"
     assert row["GitHub"] == "https://github.com/ashaverma (not verified)"
+
+
+def test_table_linkedin_cell_is_the_raw_cv_link_never_verified(sample_profile):
+    # LinkedIn is not verified at all: the cell is always just the link from the CV, with no
+    # "(could not be verified)" or similar suffix, no matter what verification holds (if anything).
+    v = good_verification(sample_profile)
+    row = build_results_table([CandidateResult(profile=sample_profile, verification=v)])[0]
+    assert row["LinkedIn"] == "https://www.linkedin.com/in/ashaverma"
+
+    row = build_results_table([CandidateResult(profile=sample_profile)])[0]
+    assert row["LinkedIn"] == "https://www.linkedin.com/in/ashaverma"
 
 
 def test_table_missing_data_is_graceful():
@@ -510,7 +477,8 @@ def test_batch_storage_logging(fake_llm, storage):
     checks = storage.list_link_checks()
     assert [c.kind for c in checks] == ["github_profile", "project_url", "linkedin"]
     assert checks[2].status == CheckStatus.COULD_NOT_VERIFY
-    assert results[0].score.confidence == "medium"  # LinkedIn blocked: confidence only
+    # LinkedIn is not scored or factored into confidence at all; github + project_urls are verified.
+    assert results[0].score.confidence == "high"
 
 
 def test_batch_storage_failure_does_not_crash(fake_llm):
@@ -725,11 +693,11 @@ def test_r2_3_result_details_for_unscored_failed_cv():
 
 
 # -- item 9: table markers when verification is missing / CV unreadable ---------------
-def test_r2_9_linkedin_cell_marked_when_verification_has_no_linkedin_result(sample_profile):
+def test_r2_9_linkedin_cell_unaffected_by_verification_state(sample_profile):
     v = good_verification(sample_profile)
     v.linkedin = None
     row = build_results_table([CandidateResult(profile=sample_profile, verification=v)])[0]
-    assert row["LinkedIn"] == "https://www.linkedin.com/in/ashaverma (could not be verified)"
+    assert row["LinkedIn"] == "https://www.linkedin.com/in/ashaverma"  # always just the CV link
     assert row["GitHub"] == "https://github.com/ashaverma"  # github was verified
 
 
