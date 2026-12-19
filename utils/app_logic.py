@@ -69,10 +69,10 @@ def load_sample_cv_files(paths: list[Path]) -> list[tuple[str, bytes]]:
     return [(p.name, p.read_bytes()) for p in paths if p.is_file()]
 
 MISSING_KEY_MESSAGE = (
-    "OPENROUTER_API_KEY is not set, so the AI features are switched off. "
-    "To fix it: copy `.env.example` to `.env`, put your OpenRouter API key after "
-    "`OPENROUTER_API_KEY=`, save the file and restart the app. "
-    "(A free key can be created at https://openrouter.ai/keys.)"
+    "GROQ_API_KEY is not set, so the AI features are switched off. "
+    "To fix it: copy `.env.example` to `.env`, put your Groq API key after "
+    "`GROQ_API_KEY=`, save the file and restart the app. "
+    "(A free key can be created at https://console.groq.com/keys.)"
 )
 
 _UNVERIFIED = (CheckStatus.COULD_NOT_VERIFY, CheckStatus.FAILED)
@@ -104,7 +104,7 @@ def service_status(settings: Settings, storage: Storage | None = None) -> list[t
         store = "local SQLite"
     return [
         ("LLM model", settings.llm_model),
-        ("OpenRouter API key", "set" if settings.openrouter_api_key else "MISSING (required)"),
+        ("Groq API key", "set" if settings.groq_api_key else "MISSING (required)"),
         ("GitHub token", "yes" if settings.github_token else "no (lower rate limits)"),
         ("Storage", store),
     ]

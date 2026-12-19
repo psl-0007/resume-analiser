@@ -1,4 +1,4 @@
-"""OpenAI-compatible (OpenRouter) LLM client with JSON validation and retries."""
+"""OpenAI-compatible (Groq) LLM client with JSON validation and retries."""
 from __future__ import annotations
 
 import json
@@ -96,16 +96,16 @@ class LLMClient:
 
     @property
     def configured(self) -> bool:
-        return bool(self.settings.openrouter_api_key)
+        return bool(self.settings.groq_api_key)
 
     # -- transport ---------------------------------------------------------
     def _require_key(self) -> str:
-        if not self.settings.openrouter_api_key:
+        if not self.settings.groq_api_key:
             raise LLMNotConfiguredError(
-                "No LLM API key found. Set OPENROUTER_API_KEY in your .env file "
+                "No LLM API key found. Set GROQ_API_KEY in your .env file "
                 "(copy .env.example to .env and fill it in)."
             )
-        return self.settings.openrouter_api_key
+        return self.settings.groq_api_key
 
     def _send(self, url: str, key: str, payload: dict[str, Any]) -> httpx.Response:
         try:

@@ -24,7 +24,7 @@ from utils.schemas import (
 )
 from utils.storage import SQLiteStorage, get_storage, new_run_id
 
-URL = "https://openrouter.test/api/v1/chat/completions"
+URL = "https://groq.test/api/v1/chat/completions"
 
 
 class Out(BaseModel):
@@ -37,18 +37,18 @@ def chat(content: str) -> httpx.Response:
 
 
 def make_client(settings: Settings, key: str | None = "sk-test") -> LLMClient:
-    return LLMClient(replace(settings, openrouter_api_key=key), backoff_base_s=0, sleep=lambda s: None)
+    return LLMClient(replace(settings, groq_api_key=key), backoff_base_s=0, sleep=lambda s: None)
 
 
 # ---- config ---------------------------------------------------------------
 def test_config_loads_with_no_keys(monkeypatch):
-    for k in ("OPENROUTER_API_KEY", "GITHUB_TOKEN", "SUPABASE_URL", "SUPABASE_KEY", "LLM_MODEL"):
+    for k in ("GROQ_API_KEY", "GITHUB_TOKEN", "SUPABASE_URL", "SUPABASE_KEY", "LLM_MODEL"):
         monkeypatch.setenv(k, "")
     s = get_settings()
-    assert s.openrouter_api_key is None and s.github_token is None
+    assert s.groq_api_key is None and s.github_token is None
     assert s.supabase_url is None and s.supabase_key is None
-    assert s.llm_model == "meta-llama/llama-3.3-70b-instruct:free"
-    assert s.llm_base_url == "https://openrouter.ai/api/v1"
+    assert s.llm_model == "openai/gpt-oss-120b"
+    assert s.llm_base_url == "https://api.groq.com/openai/v1"
     assert s.llm_max_retries == 3 and s.llm_timeout_s == 60 and s.llm_temperature == 0
     assert s.page_timeout_ms == 15000 and s.headless is True
     assert s.sqlite_path.endswith("data/app.db") and s.sqlite_path.startswith("/")
@@ -57,9 +57,9 @@ def test_config_loads_with_no_keys(monkeypatch):
 
 def test_config_env_overrides(monkeypatch):
     monkeypatch.setenv("LLM_MODEL", "some/model")
-    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    monkeypatch.setenv("GROQ_API_KEY", "k")
     s = get_settings()
-    assert s.llm_model == "some/model" and s.openrouter_api_key == "k"
+    assert s.llm_model == "some/model" and s.groq_api_key == "k"
 
 
 # ---- schemas --------------------------------------------------------------
@@ -122,7 +122,7 @@ def test_link_check_defaults():
 def test_llm_not_configured(settings):
     client = LLMClient(settings)
     assert client.configured is False
-    with pytest.raises(LLMNotConfiguredError, match="OPENROUTER_API_KEY"):
+    with pytest.raises(LLMNotConfiguredError, match="GROQ_API_KEY"):
         client.complete_json("s", "u", Out)
     with pytest.raises(LLMNotConfiguredError):
         client.complete_text("s", "u")
@@ -254,24 +254,24 @@ from utils.storage import SupabaseStorage
 
 def test_dotenv_never_mutates_os_environ(tmp_path, monkeypatch):
     env_file = tmp_path / ".env"
-    env_file.write_text("OPENROUTER_API_KEY=from-dotenv\nGITHUB_TOKEN=gh\nSUPABASE_URL=u\nSUPABASE_KEY=k\n")
+    env_file.write_text("GROQ_API_KEY=from-dotenv\nGITHUB_TOKEN=gh\nSUPABASE_URL=u\nSUPABASE_KEY=k\n")
     s = get_settings(env_file=env_file)
-    assert s.openrouter_api_key == "from-dotenv" and s.github_token == "gh"
-    for name in ("OPENROUTER_API_KEY", "GITHUB_TOKEN", "SUPABASE_URL", "SUPABASE_KEY"):
+    assert s.groq_api_key == "from-dotenv" and s.github_token == "gh"
+    for name in ("GROQ_API_KEY", "GITHUB_TOKEN", "SUPABASE_URL", "SUPABASE_KEY"):
         assert name not in os.environ
     # real environment wins over the file
-    monkeypatch.setenv("OPENROUTER_API_KEY", "from-env")
-    assert get_settings(env_file=env_file).openrouter_api_key == "from-env"
+    monkeypatch.setenv("GROQ_API_KEY", "from-env")
+    assert get_settings(env_file=env_file).groq_api_key == "from-env"
 
 
 def test_project_dotenv_skipped_in_tests(tmp_path, monkeypatch):
-    (tmp_path / ".env").write_text("OPENROUTER_API_KEY=leak\n")
+    (tmp_path / ".env").write_text("GROQ_API_KEY=leak\n")
     monkeypatch.setattr(config_mod, "PROJECT_ROOT", tmp_path)
     assert os.environ["HR_AGENT_SKIP_DOTENV"] == "1"
-    assert get_settings().openrouter_api_key is None
+    assert get_settings().groq_api_key is None
     monkeypatch.delenv("HR_AGENT_SKIP_DOTENV")
-    assert get_settings().openrouter_api_key == "leak"
-    assert "OPENROUTER_API_KEY" not in os.environ
+    assert get_settings().groq_api_key == "leak"
+    assert "GROQ_API_KEY" not in os.environ
 
 
 @respx.mock
@@ -316,13 +316,13 @@ def test_llm_retry_after_honoured_and_capped(settings):
             chat('{"answer": "ok"}'),
         ]
     )
-    client = LLMClient(replace(settings, openrouter_api_key="k"), backoff_base_s=0, sleep=sleeps.append)
+    client = LLMClient(replace(settings, groq_api_key="k"), backoff_base_s=0, sleep=sleeps.append)
     assert client.complete_json("s", "u", Out).answer == "ok"
     assert sleeps == [7.0, 30.0]
 
 
 def test_llm_invalid_url_wrapped(settings):
-    client = LLMClient(replace(settings, openrouter_api_key="k", llm_base_url="http://[bad"), backoff_base_s=0, sleep=lambda s: None)
+    client = LLMClient(replace(settings, groq_api_key="k", llm_base_url="http://[bad"), backoff_base_s=0, sleep=lambda s: None)
     with pytest.raises(LLMError):
         client.complete_text("s", "u")
 

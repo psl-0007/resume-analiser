@@ -70,7 +70,7 @@ class FakeLLM:
 @pytest.fixture(autouse=True)
 def _isolate_env(monkeypatch):
     """Keep the developer's real keys/.env out of every test."""
-    for name in ("OPENROUTER_API_KEY", "GITHUB_TOKEN", "SUPABASE_URL", "SUPABASE_KEY", "LLM_MODEL"):
+    for name in ("GROQ_API_KEY", "GITHUB_TOKEN", "SUPABASE_URL", "SUPABASE_KEY", "LLM_MODEL"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("HR_AGENT_SKIP_DOTENV", "1")
 
@@ -78,9 +78,9 @@ def _isolate_env(monkeypatch):
 @pytest.fixture
 def settings(tmp_path) -> Settings:
     return Settings(
-        openrouter_api_key=None,
+        groq_api_key=None,
         llm_model="test-model",
-        llm_base_url="https://openrouter.test/api/v1",
+        llm_base_url="https://groq.test/api/v1",
         llm_max_retries=3,
         llm_timeout_s=5.0,
         llm_temperature=0.0,

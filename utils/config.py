@@ -14,7 +14,7 @@ DEFAULT_CONFIG_PATH = PROJECT_ROOT / "config.toml"
 
 @dataclass(frozen=True)
 class Settings:
-    openrouter_api_key: str | None
+    groq_api_key: str | None
     llm_model: str
     llm_base_url: str
     llm_max_retries: int
@@ -74,9 +74,9 @@ def get_settings(
     storage = cfg.get("storage", {})
 
     return Settings(
-        openrouter_api_key=_env(env, "OPENROUTER_API_KEY"),
-        llm_model=_env(env, "LLM_MODEL") or llm.get("model", "meta-llama/llama-3.3-70b-instruct:free"),
-        llm_base_url=llm.get("base_url", "https://openrouter.ai/api/v1"),
+        groq_api_key=_env(env, "GROQ_API_KEY"),
+        llm_model=_env(env, "LLM_MODEL") or llm.get("model", "openai/gpt-oss-120b"),
+        llm_base_url=llm.get("base_url", "https://api.groq.com/openai/v1"),
         llm_max_retries=int(llm.get("max_retries", 3)),
         llm_timeout_s=float(llm.get("timeout_s", 60)),
         llm_temperature=float(llm.get("temperature", 0)),

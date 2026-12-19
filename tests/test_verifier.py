@@ -363,7 +363,7 @@ def browser():
     from utils.config import Settings
 
     s = Settings(
-        openrouter_api_key=None, llm_model="m", llm_base_url="http://x", llm_max_retries=1,
+        groq_api_key=None, llm_model="m", llm_base_url="http://x", llm_max_retries=1,
         llm_timeout_s=1, llm_temperature=0, github_token=None, supabase_url=None,
         supabase_key=None, sqlite_path=":memory:", page_timeout_ms=5000, screenshot_dir="x",
         headless=True,

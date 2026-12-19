@@ -1,6 +1,6 @@
 [llm]
-model = "meta-llama/llama-3.3-70b-instruct:free"
-base_url = "https://openrouter.ai/api/v1"
+model = "openai/gpt-oss-120b"
+base_url = "https://api.groq.com/openai/v1"
 max_retries = 3
 timeout_s = 60
 temperature = 0
