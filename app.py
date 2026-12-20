@@ -66,22 +66,35 @@ h1, h2, h3, .hero h1, .choice-card h3 { font-family: 'Sora', sans-serif; }
 .hero {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, #4338CA 0%, #6D28D9 55%, #7C3AED 100%);
+    background:
+        radial-gradient(1.5px 1.5px at 8% 22%, rgba(255,255,255,.9), transparent 60%),
+        radial-gradient(1px 1px at 22% 68%, rgba(255,255,255,.7), transparent 60%),
+        radial-gradient(1.5px 1.5px at 38% 14%, rgba(255,255,255,.8), transparent 60%),
+        radial-gradient(1px 1px at 54% 48%, rgba(255,255,255,.55), transparent 60%),
+        radial-gradient(1.5px 1.5px at 68% 28%, rgba(255,255,255,.8), transparent 60%),
+        radial-gradient(1px 1px at 80% 72%, rgba(255,255,255,.6), transparent 60%),
+        radial-gradient(1.5px 1.5px at 92% 18%, rgba(255,255,255,.75), transparent 60%),
+        radial-gradient(1px 1px at 12% 85%, rgba(255,255,255,.5), transparent 60%),
+        radial-gradient(60% 85% at 12% 125%, rgba(255,150,60,.45) 0%, transparent 65%),
+        radial-gradient(60% 85% at 88% 125%, rgba(70,130,255,.4) 0%, transparent 65%),
+        linear-gradient(180deg, #05060c 0%, #090a14 60%, #0c0e1a 100%);
     border-radius: 22px;
     padding: 2.6rem 2.8rem;
     color: #EEF2FF;
     margin-bottom: 1.8rem;
-    box-shadow: 0 20px 40px -20px rgba(79,70,229,0.55);
+    box-shadow: 0 20px 40px -20px rgba(0,0,0,0.65);
 }
 .hero::after {
     content: "";
     position: absolute;
-    top: -60px;
-    right: -60px;
-    width: 220px;
-    height: 220px;
+    left: 50%;
+    bottom: -72%;
+    transform: translateX(-50%);
+    width: 150%;
+    padding-top: 150%;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 70%);
+    background: radial-gradient(circle at 50% 0%, rgba(255,255,255,.55) 0%, rgba(255,170,90,.28) 3%, rgba(90,140,255,.2) 8%, transparent 20%);
+    pointer-events: none;
 }
 .hero .eyebrow {
     display: inline-flex;

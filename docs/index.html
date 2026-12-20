@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Recruiter Agent — score, verify, and draft postings</title>
+<meta name="description" content="An explainer and live demo page for the AI Recruiter Agent: an advisory tool that scores CVs against a job description, verifies candidates' GitHub/LinkedIn claims, and drafts job postings.">
+<style>
+  :root{
+    --bg:#05060c;
+    --bg-2:#0a0b14;
+    --ink:#f5f6fa;
+    --muted:#aab0c2;
+    --line:rgba(255,255,255,.1);
+    --accent-a:#ff9a5a;
+    --accent-b:#5a8cff;
+    --card:#0d0e18;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    overflow-x:hidden;
+  }
+  a{color:inherit;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 32px;}
+
+  /* ---------------- Skip link ---------------- */
+  .skip-link{
+    position:absolute; left:-9999px; top:0; z-index:100;
+    background:#fff; color:#000; padding:10px 16px; border-radius:8px;
+  }
+  .skip-link:focus{ left:16px; top:16px; }
+
+  /* ---------------- Nav ---------------- */
+  nav{
+    position:relative; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:24px 32px;
+  }
+  .nav-links{
+    display:flex; align-items:center; gap:4px;
+    background:rgba(255,255,255,.06);
+    border:1px solid var(--line);
+    padding:6px; border-radius:999px;
+    backdrop-filter:blur(10px);
+  }
+  .nav-links a{
+    display:inline-block; text-decoration:none; font-size:14px;
+    padding:9px 16px; border-radius:999px; opacity:.85;
+    transition:background .2s ease, opacity .2s ease;
+  }
+  .nav-links a:hover{ background:rgba(255,255,255,.08); opacity:1; }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    background:#fff; color:#0a0a0c;
+    border:1px solid rgba(255,255,255,.25);
+    padding:11px 20px; border-radius:999px;
+    font-size:14px; font-weight:600; text-decoration:none;
+    transition:transform .15s ease, box-shadow .25s ease;
+  }
+  .btn:hover{ transform:translateY(-1px); box-shadow:0 4px 22px rgba(90,140,255,.3); }
+  .btn:active{ transform:translateY(0) scale(.98); }
+  .btn-outline{
+    background:transparent; color:var(--ink);
+    border:1px solid var(--line);
+  }
+  .btn-outline:hover{ background:rgba(255,255,255,.06); }
+
+  /* ---------------- Hero ---------------- */
+  .hero{
+    position:relative;
+    min-height:92vh;
+    display:flex; flex-direction:column;
+    overflow:hidden;
+  }
+  .hero .stars, .hero .stars2{
+    position:absolute; inset:0; z-index:1; background-repeat:repeat;
+  }
+  .hero .stars{
+    background-image:
+      radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent),
+      radial-gradient(1px 1px at 90px 120px, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 160px 60px, #fff, transparent),
+      radial-gradient(1px 1px at 230px 180px, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 300px 40px, #fff, transparent),
+      radial-gradient(1px 1px at 40px 220px, #fff, transparent),
+      radial-gradient(1px 1px at 360px 260px, #fff, transparent);
+    background-size:400px 300px;
+    opacity:.8;
+    animation:twinkle 6s ease-in-out infinite;
+  }
+  .hero .stars2{
+    background-image:
+      radial-gradient(1px 1px at 60px 90px, #fff, transparent),
+      radial-gradient(1px 1px at 210px 10px, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 130px 200px, #fff, transparent),
+      radial-gradient(1px 1px at 350px 150px, #fff, transparent);
+    background-size:420px 380px;
+    opacity:.5;
+    animation:twinkle 8s ease-in-out infinite reverse;
+  }
+  @keyframes twinkle{ 0%,100%{opacity:.5;} 50%{opacity:.9;} }
+
+  .hero .beams{
+    position:absolute; inset:0; z-index:2;
+    background:
+      radial-gradient(60% 55% at 18% 100%, rgba(255,150,60,.5) 0%, rgba(255,120,40,.2) 35%, transparent 70%),
+      radial-gradient(55% 60% at 82% 100%, rgba(70,130,255,.45) 0%, rgba(50,100,230,.18) 35%, transparent 70%);
+    mix-blend-mode:screen;
+    filter:blur(2px);
+  }
+  /* Sunburst rays, anchored to the hero's own bottom edge (percentages of the
+     container) rather than viewport-width units, so they land correctly
+     whatever the hero's rendered height is. */
+  .hero .rays{
+    position:absolute; left:50%; bottom:0; transform:translateX(-50%);
+    width:170%; height:95%;
+    z-index:2;
+    background: conic-gradient(from 194deg at 50% 100%,
+      transparent 0deg,
+      rgba(255,170,90,.55) 6deg,  transparent 13deg,
+      transparent 24deg, rgba(255,170,90,.38) 30deg, transparent 38deg,
+      transparent 52deg, rgba(255,210,160,.3)  58deg, transparent 66deg,
+      transparent 80deg, rgba(255,255,255,.3)  90deg, transparent 100deg,
+      transparent 114deg, rgba(150,190,255,.3) 122deg, transparent 130deg,
+      transparent 142deg, rgba(100,150,255,.4) 150deg, transparent 158deg,
+      transparent 167deg, rgba(90,140,255,.55) 174deg, transparent 180deg
+    );
+    mask-image: radial-gradient(closest-side at 50% 100%, rgba(0,0,0,1) 0%, rgba(0,0,0,.75) 35%, rgba(0,0,0,0) 82%);
+    -webkit-mask-image: radial-gradient(closest-side at 50% 100%, rgba(0,0,0,1) 0%, rgba(0,0,0,.75) 35%, rgba(0,0,0,0) 82%);
+    mix-blend-mode:screen;
+    opacity:.85;
+  }
+  /* The glowing "planet horizon": a wide, bright dome of light hugging the
+     bottom edge of the hero, with a crisp bright rim line right at the edge. */
+  .hero .planet{
+    position:absolute; left:50%; bottom:0; transform:translateX(-50%);
+    width:150%; height:62%;
+    z-index:3;
+    pointer-events:none;
+    background: radial-gradient(ellipse 62% 100% at 50% 100%,
+      rgba(255,255,255,.92) 0%,
+      rgba(255,200,145,.55) 9%,
+      rgba(150,120,225,.3) 22%,
+      rgba(10,12,20,0) 52%);
+  }
+  .hero .planet::before{
+    content:"";
+    position:absolute; left:10%; right:10%; bottom:0; height:4px; border-radius:50%;
+    background:linear-gradient(90deg, rgba(255,160,80,1), rgba(255,255,255,1) 50%, rgba(100,150,255,1));
+    filter:blur(2.5px);
+    box-shadow:0 0 70px 18px rgba(255,255,255,.55);
+  }
+
+  .hero-content{
+    position:relative; z-index:10; flex:1;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    text-align:center; padding:72px 24px 0;
+  }
+  .badge{
+    display:inline-block; font-size:13px; color:var(--muted);
+    background:rgba(255,255,255,.06); border:1px solid var(--line);
+    padding:8px 18px; border-radius:999px; margin-bottom:40px;
+    opacity:0; animation:rise .8s ease forwards; animation-delay:.1s;
+  }
+  h1{
+    font-size:clamp(36px, 5.6vw, 76px); line-height:1.06; font-weight:600; letter-spacing:-0.02em;
+    max-width:980px;
+    opacity:0; animation:rise .9s ease forwards; animation-delay:.25s;
+  }
+  .hero .sub{
+    margin-top:26px; max-width:620px; color:var(--muted); font-size:17px; line-height:1.65;
+    opacity:0; animation:rise .9s ease forwards; animation-delay:.45s;
+  }
+  .hero .cta-row{
+    margin-top:38px; display:flex; gap:14px; flex-wrap:wrap; justify-content:center;
+    opacity:0; animation:rise .9s ease forwards; animation-delay:.6s;
+  }
+  .hero .cta-row .btn{ padding:15px 30px; font-size:15px; }
+  .advisory-pill{
+    margin-top:44px; display:inline-flex; align-items:center; gap:10px;
+    font-size:13px; color:var(--muted);
+    border-top:1px solid var(--line); padding-top:18px;
+    opacity:0; animation:rise .9s ease forwards; animation-delay:.75s;
+  }
+  @keyframes rise{ from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------------- Section shell ---------------- */
+  section{ position:relative; padding:110px 0; }
+  #snowfall-canvas{
+    position:absolute; inset:0; width:100%; height:100%;
+    pointer-events:none; z-index:0; display:block;
+    opacity:0; transition:opacity .4s ease;
+  }
+  #try-it{ overflow:hidden; }
+  #try-it.snowing #snowfall-canvas{ opacity:1; }
+  #try-it .wrap{ position:relative; z-index:1; }
+  section.tight{ padding:90px 0; }
+  .eyebrow{
+    font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--accent-a); margin-bottom:14px; display:block;
+  }
+  h2{ font-size:clamp(28px, 3.4vw, 42px); font-weight:600; letter-spacing:-0.01em; max-width:720px; }
+  .section-sub{ margin-top:16px; max-width:620px; color:var(--muted); font-size:16px; line-height:1.7; }
+
+  /* ---------------- Try-it demo ---------------- */
+  .demo-note{
+    margin-top:18px; font-size:13.5px; color:var(--muted);
+    border:1px solid var(--line); border-radius:12px; padding:14px 18px;
+    background:rgba(255,255,255,.03);
+  }
+  .demo-note code{ background:#000; padding:2px 7px; border-radius:6px; font-size:12.5px; }
+  .try-grid{
+    margin-top:40px; display:grid; grid-template-columns:1fr 1fr; gap:22px;
+  }
+  .try-card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px; padding:28px;
+    display:flex; flex-direction:column;
+  }
+  .try-card .choice-icon{
+    width:40px; height:40px; border-radius:10px;
+    background:linear-gradient(135deg, rgba(255,154,90,.18), rgba(90,140,255,.18));
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:16px; margin-bottom:16px;
+  }
+  .try-card h3{ font-size:18px; font-weight:600; margin-bottom:6px; }
+  .try-card .desc{ color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:20px; }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:13px; color:var(--muted); margin-bottom:6px; }
+  .field textarea, .field input[type="file"]{
+    width:100%; background:#000; color:var(--ink);
+    border:1px solid var(--line); border-radius:10px; padding:10px 12px;
+    font-family:inherit; font-size:13.5px;
+  }
+  .field textarea{ resize:vertical; min-height:90px; }
+  .field input[type="file"]{ padding:10px; font-size:12.5px; }
+  .try-card .btn{ width:100%; justify-content:center; margin-top:4px; }
+  .try-card .btn[disabled]{ opacity:.55; cursor:not-allowed; transform:none; box-shadow:none; }
+  .result-box{
+    margin-top:18px; border-top:1px solid var(--line); padding-top:18px;
+    display:none;
+  }
+  .result-box.visible{ display:block; }
+  .result-box.loading .spinner{ display:inline-block; }
+  .spinner{
+    display:none; width:14px; height:14px; border-radius:50%;
+    border:2px solid rgba(255,255,255,.3); border-top-color:#fff;
+    animation:spin .7s linear infinite; margin-right:8px; vertical-align:-2px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .error-box{
+    margin-top:14px; border:1px solid rgba(255,100,100,.4); background:rgba(255,80,80,.08);
+    color:#ffb4b4; border-radius:10px; padding:12px 14px; font-size:13.5px; display:none;
+  }
+  .error-box.visible{ display:block; }
+  .candidate{
+    border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:10px;
+  }
+  .candidate .c-head{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .candidate .c-name{ font-weight:600; font-size:14.5px; }
+  .candidate .c-score{ font-size:13px; color:var(--accent-b); font-weight:700; }
+  .candidate .c-meta{ margin-top:8px; font-size:12.5px; color:var(--muted); line-height:1.6; }
+  .pill-sm{
+    display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px;
+    background:rgba(255,255,255,.08); border:1px solid var(--line); margin:2px 4px 2px 0;
+  }
+
+  /* ---------------- Feature cards ---------------- */
+  .grid-4{
+    margin-top:56px;
+    display:grid; grid-template-columns:repeat(2, 1fr); gap:20px;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:30px 28px; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .card:hover{ transform:translateY(-3px); border-color:rgba(255,255,255,.22); box-shadow:0 14px 30px -18px rgba(90,140,255,.3); }
+  .card .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:38px; height:38px; border-radius:10px; font-size:14px; font-weight:700;
+    background:linear-gradient(135deg, rgba(255,154,90,.18), rgba(90,140,255,.18));
+    border:1px solid var(--line); margin-bottom:18px;
+  }
+  .card h3{ font-size:19px; font-weight:600; margin-bottom:10px; }
+  .card p{ color:var(--muted); font-size:14.5px; line-height:1.65; }
+
+  /* ---------------- How it works ---------------- */
+  .steps{
+    margin-top:56px; display:grid; grid-template-columns:repeat(3, 1fr); gap:24px;
+  }
+  .step{
+    border-left:2px solid var(--line); padding-left:22px; position:relative;
+  }
+  .step .step-no{
+    font-size:13px; color:var(--accent-b); font-weight:700; letter-spacing:.04em; margin-bottom:10px; display:block;
+  }
+  .step h3{ font-size:17px; font-weight:600; margin-bottom:8px; }
+  .step p{ color:var(--muted); font-size:14.5px; line-height:1.65; }
+
+  /* ---------------- Interfaces ---------------- */
+  .pair{
+    margin-top:56px; display:grid; grid-template-columns:1fr 1fr; gap:20px;
+  }
+  .pane{
+    background:var(--card); border:1px solid var(--line); border-radius:18px; padding:28px;
+  }
+  .pane h3{ font-size:17px; font-weight:600; margin-bottom:10px; }
+  .pane p{ color:var(--muted); font-size:14.5px; line-height:1.6; margin-bottom:16px; }
+  .code{
+    background:#000; border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; font-family:'SF Mono','Fira Code',monospace; font-size:12.5px;
+    color:#c8e6ff; overflow-x:auto; white-space:pre;
+  }
+
+  /* ---------------- Advisory banner ---------------- */
+  .banner{
+    border-radius:22px;
+    border:1px solid var(--line);
+    background:linear-gradient(135deg, rgba(255,154,90,.08), rgba(90,140,255,.08));
+    padding:44px 40px;
+    display:flex; align-items:center; gap:28px; flex-wrap:wrap;
+  }
+  .banner .mark{
+    width:52px; height:52px; border-radius:14px; flex-shrink:0;
+    background:linear-gradient(135deg, var(--accent-a), var(--accent-b));
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:20px; color:#0a0a0c;
+  }
+  .banner h3{ font-size:20px; font-weight:600; margin-bottom:6px; }
+  .banner p{ color:var(--muted); font-size:15px; max-width:640px; line-height:1.6; }
+
+  /* ---------------- Footer ---------------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:48px 0 40px;
+  }
+  footer .wrap{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
+  }
+  footer p{ color:var(--muted); font-size:13.5px; }
+  footer a{ text-decoration:none; color:var(--muted); font-size:13.5px; }
+  footer a:hover{ color:var(--ink); }
+  .foot-links{ display:flex; gap:24px; }
+
+  @media (prefers-reduced-motion: reduce){
+    .hero .stars,.hero .stars2{ animation:none; }
+    .badge,h1,.hero .sub,.hero .cta-row,.advisory-pill{ animation:none; opacity:1; transform:none; }
+  }
+
+  @media (max-width:860px){
+    nav{ padding:20px 20px; flex-wrap:wrap; gap:14px; }
+    .nav-links{ order:3; width:100%; justify-content:center; flex-wrap:wrap; }
+    .wrap{ padding:0 20px; }
+    .grid-4, .steps, .pair, .try-grid{ grid-template-columns:1fr; }
+    section{ padding:72px 0; }
+    .banner{ padding:32px 24px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="hero">
+  <div class="stars"></div>
+  <div class="stars2"></div>
+  <div class="beams"></div>
+  <div class="rays"></div>
+  <div class="planet"></div>
+
+  <nav>
+    <div class="nav-links">
+      <a href="#try-it">Try it</a>
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#interfaces">Interfaces</a>
+      <a href="#advisory">Advisory</a>
+    </div>
+    <a class="btn" href="https://github.com/psl-0007/resume-analiser" target="_blank" rel="noopener">View on GitHub</a>
+  </nav>
+
+  <div class="hero-content">
+    <h1>Find Best Candidates with AI Recruiter</h1>
+    <p class="sub">Feed it a job description and a stack of CVs. It scores fit, checks whether a candidate's GitHub and project links actually back up their claims, and can draft a ready-to-post job listing — all in minutes.</p>
+    <div class="cta-row">
+      <a class="btn" href="#try-it">Try it live</a>
+      <a class="btn btn-outline" href="https://github.com/psl-0007/resume-analiser" target="_blank" rel="noopener">Read the source</a>
+    </div>
+    <div class="advisory-pill">Every result is advisory — a human always makes the final call.</div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section id="try-it">
+    <canvas id="snowfall-canvas"></canvas>
+    <div class="wrap">
+      <span class="eyebrow">Try it</span>
+      <h2>Run the agent, right here</h2>
+      <p class="section-sub">These buttons call the real analysis and posting logic — not a mock. They need the local API server running.</p>
+      <div class="demo-note">
+        Start it once with <code>.venv/bin/python web_server.py</code> and open this page at
+        <code>http://localhost:8787</code>. GitHub/link verification is skipped in this demo (it needs a headless browser) — use the full Streamlit app or CLI for that.
+      </div>
+
+      <div class="try-grid">
+        <form class="try-card" id="analyze-form">
+          <span class="choice-icon">&#128196;</span>
+          <h3>Upload CVs for analysis</h3>
+          <p class="desc">Score and rank candidates against a job description.</p>
+
+          <div class="field">
+            <label for="analyze-jd-text">Job description (paste text)</label>
+            <textarea id="analyze-jd-text" name="jd_text" placeholder="Paste the job description here..."></textarea>
+          </div>
+          <div class="field">
+            <label for="analyze-jd-file">...or upload a JD file (.txt/.pdf/.docx)</label>
+            <input type="file" id="analyze-jd-file" name="jd_file" accept=".txt,.pdf,.docx">
+          </div>
+          <div class="field">
+            <label for="analyze-cvs">CVs (.pdf/.docx, one or more)</label>
+            <input type="file" id="analyze-cvs" name="cvs" accept=".pdf,.docx" multiple required>
+          </div>
+
+          <button type="submit" class="btn">
+            <span class="spinner"></span>Start analysis
+          </button>
+
+          <div class="error-box" id="analyze-error"></div>
+          <div class="result-box" id="analyze-result"></div>
+        </form>
+
+        <form class="try-card" id="posting-form">
+          <span class="choice-icon">&#128221;</span>
+          <h3>Create job posting</h3>
+          <p class="desc">Turn a job description into a ready-to-post listing, plus a platform recommendation.</p>
+
+          <div class="field">
+            <label for="posting-jd-text">Job description (paste text)</label>
+            <textarea id="posting-jd-text" name="jd_text" placeholder="Paste the job description here..."></textarea>
+          </div>
+          <div class="field">
+            <label for="posting-jd-file">...or upload a JD file (.txt/.pdf/.docx)</label>
+            <input type="file" id="posting-jd-file" name="jd_file" accept=".txt,.pdf,.docx">
+          </div>
+
+          <button type="submit" class="btn">
+            <span class="spinner"></span>Create posting
+          </button>
+
+          <div class="error-box" id="posting-error"></div>
+          <div class="result-box" id="posting-result"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <span class="eyebrow">What it does</span>
+      <h2>Four jobs, one pipeline</h2>
+      <p class="section-sub">Each piece can be used on its own or chained together, from the CLI, the Streamlit UI, or as a Claude Code skill.</p>
+
+      <div class="grid-4">
+        <div class="card">
+          <span class="num">01</span>
+          <h3>CV scoring</h3>
+          <p>Parses a job description and one or more CVs (PDF/DOCX), extracts a structured candidate profile, and scores fit on a 0–10 scale with reasons, matched skills, and missing skills.</p>
+        </div>
+        <div class="card">
+          <span class="num">02</span>
+          <h3>Link verification</h3>
+          <p>Checks GitHub profiles and project links a candidate lists — distinguishing their own work from forks, flagging dead links — and applies small penalties when claims can't be confirmed.</p>
+        </div>
+        <div class="card">
+          <span class="num">03</span>
+          <h3>Job posting generator</h3>
+          <p>Turns a job description into a polished, ready-to-publish posting, with light company research and a recommendation on which platform to post it to.</p>
+        </div>
+        <div class="card">
+          <span class="num">04</span>
+          <h3>Claude Code skill</h3>
+          <p>Ships as a Claude Code plugin with a skill that wraps the same CLI, so Claude can score CVs or draft postings for you directly inside a coding session.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="tight">
+    <div class="wrap">
+      <span class="eyebrow">How it works</span>
+      <h2>From job description to shortlist</h2>
+
+      <div class="steps">
+        <div class="step">
+          <span class="step-no">STEP 1</span>
+          <h3>Give it a JD and CVs</h3>
+          <p>Upload a job description and one or more candidate CVs through the UI, or pass file paths to the CLI.</p>
+        </div>
+        <div class="step">
+          <span class="step-no">STEP 2</span>
+          <h3>It scores and verifies</h3>
+          <p>An LLM extracts a candidate profile and scores it against the JD, while a separate check verifies any GitHub or project links claimed on the CV.</p>
+        </div>
+        <div class="step">
+          <span class="step-no">STEP 3</span>
+          <h3>You get a ranked, explained result</h3>
+          <p>A ranked table with scores, reasons, matched/missing skills, and verification notes — ready for a human reviewer to weigh in.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="interfaces" class="tight">
+    <div class="wrap">
+      <span class="eyebrow">Interfaces</span>
+      <h2>Use it interactively, or script it</h2>
+      <p class="section-sub">Both talk to the same underlying logic — nothing is duplicated between them.</p>
+
+      <div class="pair">
+        <div class="pane">
+          <h3>Streamlit UI</h3>
+          <p>An interactive screen for uploading CVs, reviewing scores, and drafting postings by hand.</p>
+          <div class="code">streamlit run app.py</div>
+        </div>
+        <div class="pane">
+          <h3>CLI</h3>
+          <p>A headless entry point for scripting, automation, and the Claude Code skill.</p>
+          <div class="code">python scripts/cli.py analyze \
+  --jd-file job.txt --cv candidate.pdf</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="advisory" class="tight">
+    <div class="wrap">
+      <div class="banner">
+        <div class="mark">i</div>
+        <div>
+          <h3>Nothing here rejects a candidate</h3>
+          <p>Scores, flags, and verification notes are inputs for a human to weigh — never an automated decision. The tool is built to inform a hiring decision, not make one.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>AI Recruiter Agent — an advisory CV-scoring and job-posting tool.</p>
+    <div class="foot-links">
+      <a href="https://github.com/psl-0007/resume-analiser" target="_blank" rel="noopener">GitHub</a>
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it works</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  function escapeHtml(s) {
+    return String(s ?? "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function setLoading(form, loading) {
+    var btn = form.querySelector("button[type=submit]");
+    btn.disabled = loading;
+    form.classList.toggle("loading", loading);
+  }
+
+  function showError(box, message) {
+    box.textContent = message;
+    box.classList.toggle("visible", Boolean(message));
+  }
+
+  async function postForm(url, formData) {
+    const res = await fetch(url, { method: "POST", body: formData });
+    let data;
+    try {
+      data = await res.json();
+    } catch (e) {
+      throw new Error("The server returned an unreadable response (is web_server.py running on this port?).");
+    }
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || "Something went wrong.");
+    }
+    return data;
+  }
+
+  function renderAnalysis(data) {
+    var role = data.role ? " for " + escapeHtml(data.role) : "";
+    var html = "<p style=\"color:var(--muted);font-size:13.5px;margin-bottom:12px;\">" +
+      data.candidates.length + " candidate(s) scored" + role + ".</p>";
+    data.candidates.forEach(function (c) {
+      var score = (c.score === null || c.score === undefined) ? "unscored" : c.score.toFixed(1) + " / 10";
+      html += '<div class="candidate">' +
+        '<div class="c-head"><span class="c-name">#' + c.rank + " " + escapeHtml(c.name) + '</span>' +
+        '<span class="c-score">' + score + '</span></div>';
+      if (c.matched_skills && c.matched_skills.length) {
+        html += '<div class="c-meta">Matched: ' +
+          c.matched_skills.map(function (s) { return '<span class="pill-sm">' + escapeHtml(s) + "</span>"; }).join("") +
+          "</div>";
+      }
+      if (c.missing_skills && c.missing_skills.length) {
+        html += '<div class="c-meta">Missing: ' +
+          c.missing_skills.map(function (s) { return '<span class="pill-sm">' + escapeHtml(s) + "</span>"; }).join("") +
+          "</div>";
+      }
+      if (c.reasons && c.reasons.length) {
+        html += '<div class="c-meta">' + c.reasons.map(escapeHtml).join("<br>") + "</div>";
+      }
+      if (c.errors && c.errors.length) {
+        html += '<div class="c-meta" style="color:#ffb4b4;">' + c.errors.map(escapeHtml).join("<br>") + "</div>";
+      }
+      html += "</div>";
+    });
+    return html;
+  }
+
+  function renderPosting(data) {
+    var html = "";
+    if (data.platform) {
+      html += "<p style=\"font-size:13.5px;margin-bottom:10px;\"><strong>Recommended platform:</strong> " +
+        escapeHtml(data.platform) + "<br><span style=\"color:var(--muted);\">" + escapeHtml(data.platform_reason || "") + "</span></p>";
+    }
+    if (data.company_note) {
+      html += "<p style=\"font-size:12.5px;color:var(--muted);margin-bottom:10px;\">" + escapeHtml(data.company_note) + "</p>";
+    }
+    html += '<div class="code" style="white-space:pre-wrap;max-height:360px;overflow-y:auto;">' +
+      escapeHtml(data.posting_markdown) + "</div>";
+    return html;
+  }
+
+  function wireForm(formId, errorId, resultId, endpoint, render) {
+    var form = document.getElementById(formId);
+    var errorBox = document.getElementById(errorId);
+    var resultBox = document.getElementById(resultId);
+    if (!form) return;
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      showError(errorBox, "");
+      resultBox.classList.remove("visible");
+      setLoading(form, true);
+      try {
+        const formData = new FormData(form);
+        const data = await postForm(endpoint, formData);
+        resultBox.innerHTML = render(data);
+        resultBox.classList.add("visible");
+      } catch (err) {
+        showError(errorBox, err.message || String(err));
+      } finally {
+        setLoading(form, false);
+      }
+    });
+  }
+
+  wireForm("analyze-form", "analyze-error", "analyze-result", "/api/analyze", renderAnalysis);
+  wireForm("posting-form", "posting-error", "posting-result", "/api/posting", renderPosting);
+})();
+</script>
+
+<script>
+// Snowfall on hover — adapted from Originkit's Snowfall component for the
+// #try-it section's canvas background.
+(function () {
+  const section = document.getElementById("try-it");
+  const canvas = document.getElementById("snowfall-canvas");
+  if (!section || !canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const COUNT = 160;
+  const SPEED_MIN = 0.6, SPEED_MAX = 2.4;
+  const SIZE_MIN = 1, SIZE_MAX = 4;
+  const OPACITY_MIN = 0.3, OPACITY_MAX = 0.9;
+  const WIND = 0, WIND_VARIATION = 0.8;
+  const COLOR = "#ffffff";
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let W = 0, H = 0, flakes = [], raf = 0, hovering = false;
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  function build() {
+    const rect = section.getBoundingClientRect();
+    W = Math.max(1, Math.floor(rect.width));
+    H = Math.max(1, Math.floor(rect.height));
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    flakes = new Array(COUNT);
+    for (let i = 0; i < COUNT; i++) {
+      flakes[i] = {
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: rand(SIZE_MIN, SIZE_MAX),
+        vy: rand(SPEED_MIN, SPEED_MAX),
+        vx: rand(-1, 1),
+        phase: Math.random() * Math.PI * 2,
+        sway: rand(0.2, 0.9),
+        alpha: rand(OPACITY_MIN, OPACITY_MAX),
+      };
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = COLOR;
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      ctx.globalAlpha = f.alpha;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function loop(t) {
+    if (!hovering) { raf = 0; return; }
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      f.y += f.vy;
+      f.x += WIND + f.vx * WIND_VARIATION + Math.sin(t * 0.0012 + f.phase) * f.sway;
+      if (f.y - f.r > H) { f.y = -f.r; f.x = Math.random() * W; }
+      if (f.x < -f.r) f.x = W + f.r;
+      else if (f.x > W + f.r) f.x = -f.r;
+    }
+    draw();
+    raf = requestAnimationFrame(loop);
+  }
+
+  function start() {
+    hovering = true;
+    section.classList.add("snowing");
+    if (W === 0) build();
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function stop() {
+    hovering = false;
+    section.classList.remove("snowing");
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  }
+
+  section.addEventListener("mouseenter", start);
+  section.addEventListener("mouseleave", stop);
+  window.addEventListener("resize", () => { if (W) build(); });
+})();
+</script>
+
+</body>
+</html>

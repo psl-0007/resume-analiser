@@ -1,6 +1,7 @@
 pydantic>=2
 python-dotenv
 httpx
+flask
 pymupdf
 python-docx
 playwright
