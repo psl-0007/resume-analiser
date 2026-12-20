@@ -10,6 +10,7 @@ Then open: http://localhost:8787
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory
@@ -49,6 +50,11 @@ def _jd_text_from_request() -> str:
 @app.get("/")
 def index():
     return send_from_directory(DOCS_DIR, "index.html")
+
+
+@app.get("/healthz")
+def healthz():
+    return jsonify({"ok": True})
 
 
 @app.get("/<path:filename>")
@@ -118,4 +124,4 @@ def api_posting():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=8787, debug=False)
+    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 8787)), debug=False)

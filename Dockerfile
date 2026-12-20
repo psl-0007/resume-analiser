@@ -18,10 +18,10 @@ RUN pip install -r requirements.txt \
 
 COPY . .
 
-EXPOSE 8501
+EXPOSE 8787
 
-# Render injects $PORT at runtime; default to 8501 for local `docker run`.
-CMD streamlit run app.py \
-    --server.port=${PORT:-8501} \
-    --server.address=0.0.0.0 \
-    --server.headless=true
+# Render injects $PORT at runtime; default to 8787 for local `docker run`.
+CMD gunicorn web_server:app \
+    --bind 0.0.0.0:${PORT:-8787} \
+    --workers 2 \
+    --timeout 120

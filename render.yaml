@@ -3,7 +3,7 @@ services:
     name: resume-analiser
     runtime: docker
     plan: free
-    healthCheckPath: /_stcore/health
+    healthCheckPath: /healthz
     envVars:
       - key: GROQ_API_KEY
         sync: false
