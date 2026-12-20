@@ -6,6 +6,8 @@ All logic lives in utils/app_logic.py; this file only draws the screens.
 """
 from __future__ import annotations
 
+import re
+
 import pandas as pd
 import streamlit as st
 
@@ -393,6 +395,18 @@ def render_cv_analysis(settings, llm, storage) -> None:
         render_results(analysis)
 
 
+_LINK_ANNOTATION_RE = re.compile(r"\s*\((?:not found|not verified)\)$")
+
+
+def _clickable_url(cell: str | None) -> str | None:
+    """Strip the cv_analyzer "(not found)"/"(not verified)" annotation so the dataframe's
+    LinkColumn gets a bare URL it can actually link to; the full annotated text still goes
+    out in the CSV download and the per-candidate verification notes below the table."""
+    if not cell or cell == "Not provided":
+        return None
+    return _LINK_ANNOTATION_RE.sub("", cell)
+
+
 def render_results(analysis: dict) -> None:
     results = analysis["results"]
     table = build_results_table(results)
@@ -409,11 +423,15 @@ def render_results(analysis: dict) -> None:
     df = pd.DataFrame(table, columns=RESULTS_COLUMNS)
     df["Graduation Year"] = pd.to_numeric(df["Graduation Year"], errors="coerce").astype("Int64")
     df.insert(len(df.columns) - 1, "Fit", [fit_tier(s)[1] for s in df["Score /10"]])
+    df["LinkedIn"] = [_clickable_url(v) for v in df["LinkedIn"]]
+    df["GitHub"] = [_clickable_url(v) for v in df["GitHub"]]
     st.dataframe(
         df,
         hide_index=True,
         width="stretch",
         column_config={
+            "LinkedIn": st.column_config.LinkColumn("LinkedIn", display_text="https?://(?:www\\.)?(.*)"),
+            "GitHub": st.column_config.LinkColumn("GitHub", display_text="https?://(?:www\\.)?(.*)"),
             "Graduation Year": st.column_config.NumberColumn("Graduation Year", format="%d"),
             "Fit": st.column_config.TextColumn("Fit"),
             "Score /10": st.column_config.ProgressColumn("Score /10", format="%.1f", min_value=0, max_value=10),

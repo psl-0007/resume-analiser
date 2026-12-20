@@ -434,14 +434,25 @@ def _experience_cell(profile: CandidateProfile) -> str:
     return " — ".join(parts)
 
 
+def linkedin_url_for(result: CandidateResult) -> str | None:
+    """Bare LinkedIn URL for a clickable link, or None if the CV didn't give one."""
+    return result.profile.links.linkedin or None
+
+
+def github_url_for(result: CandidateResult) -> str | None:
+    """Bare GitHub URL for a clickable link, or None if the CV didn't give one."""
+    gh = result.verification.github if result.verification else None
+    return (gh.profile_url if gh and gh.profile_url else None) or result.profile.links.github or None
+
+
 def _linkedin_cell(result: CandidateResult) -> str:
     # LinkedIn is not verified; this is the link as given on the CV, nothing more.
-    return result.profile.links.linkedin or "Not provided"
+    return linkedin_url_for(result) or "Not provided"
 
 
 def _github_cell(result: CandidateResult) -> str:
     gh = result.verification.github if result.verification else None
-    url = (gh.profile_url if gh and gh.profile_url else None) or result.profile.links.github
+    url = github_url_for(result)
     if not url:
         return "Not provided"
     if github_profile_not_found(gh):

@@ -15,7 +15,7 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory
 
-from agents.cv_analyzer import build_results_table
+from agents.cv_analyzer import build_results_table, github_url_for, linkedin_url_for
 from utils.app_logic import (
     UserFacingError,
     get_result_details,
@@ -85,7 +85,12 @@ def api_analyze():
         table = build_results_table(outcome.results)
         ranked = rank_results(outcome.results)
         candidates = [
-            {**get_result_details(result), "rank": i + 1}
+            {
+                **get_result_details(result),
+                "rank": i + 1,
+                "linkedin_url": linkedin_url_for(result),
+                "github_url": github_url_for(result),
+            }
             for i, (_, result) in enumerate(ranked)
         ]
         return jsonify(

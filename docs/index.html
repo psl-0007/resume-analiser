@@ -263,6 +263,8 @@
   .candidate .c-name{ font-weight:600; font-size:14.5px; }
   .candidate .c-score{ font-size:13px; color:var(--accent-b); font-weight:700; }
   .candidate .c-meta{ margin-top:8px; font-size:12.5px; color:var(--muted); line-height:1.6; }
+  .candidate .c-meta a{ color:var(--accent-b); text-decoration:none; }
+  .candidate .c-meta a:hover{ text-decoration:underline; }
   .pill-sm{
     display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px;
     background:rgba(255,255,255,.08); border:1px solid var(--line); margin:2px 4px 2px 0;
@@ -601,6 +603,13 @@
       html += '<div class="candidate">' +
         '<div class="c-head"><span class="c-name">#' + c.rank + " " + escapeHtml(c.name) + '</span>' +
         '<span class="c-score">' + score + '</span></div>';
+      if (c.linkedin_url || c.github_url) {
+        html += '<div class="c-meta">' +
+          (c.linkedin_url ? '<a href="' + escapeHtml(c.linkedin_url) + '" target="_blank" rel="noopener">LinkedIn</a>' : '') +
+          (c.linkedin_url && c.github_url ? " &middot; " : "") +
+          (c.github_url ? '<a href="' + escapeHtml(c.github_url) + '" target="_blank" rel="noopener">GitHub</a>' : '') +
+          "</div>";
+      }
       if (c.matched_skills && c.matched_skills.length) {
         html += '<div class="c-meta">Matched: ' +
           c.matched_skills.map(function (s) { return '<span class="pill-sm">' + escapeHtml(s) + "</span>"; }).join("") +
