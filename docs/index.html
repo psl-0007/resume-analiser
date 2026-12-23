@@ -403,7 +403,12 @@
       <p class="section-sub">These buttons call the real analysis and posting logic — not a mock. They need the local API server running.</p>
       <div class="demo-note">
         Start it once with <code>.venv/bin/python web_server.py</code> and open this page at
-        <code>http://localhost:8787</code>. GitHub/link verification is skipped in this demo (it needs a headless browser) — use the full Streamlit app or CLI for that.
+        <code>http://localhost:8787</code>. GitHub/link verification is skipped in this demo (it needs a headless browser) —
+        use the full Streamlit app for that:
+        <a class="btn btn-outline" id="streamlit-link" href="http://localhost:8501" target="_blank" rel="noopener" style="display:inline-flex;margin-left:8px;padding:6px 14px;font-size:13px;">
+          Open full Streamlit app
+        </a>
+        <div style="margin-top:8px;font-size:12.5px;color:var(--muted);">Not running yet? Start it with <code>streamlit run app.py</code> (serves on port 8501).</div>
       </div>
 
       <div class="try-grid">
