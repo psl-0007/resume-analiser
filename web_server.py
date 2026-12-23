@@ -11,6 +11,10 @@ Then open: http://localhost:8787
 from __future__ import annotations
 
 import os
+import socket
+import subprocess
+import sys
+import threading
 from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory
@@ -30,12 +34,26 @@ from utils.storage import get_storage
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 DOCS_DIR = PROJECT_ROOT / "docs"
+STREAMLIT_PORT = 8501
+
+# Off by default and never set in render.yaml/Dockerfile: this process spawns a
+# subprocess on request, which must never be reachable from the public demo.
+ALLOW_LOCAL_SPAWN = os.environ.get("ALLOW_LOCAL_SPAWN", "1" if __name__ == "__main__" else "0") == "1"
 
 app = Flask(__name__, static_folder=None)
 
 _settings = get_settings()
 _llm = LLMClient(_settings)
 _storage = get_storage(_settings)
+
+_spawn_lock = threading.Lock()
+_streamlit_proc: subprocess.Popen | None = None
+
+
+def _port_is_open(port: int, host: str = "127.0.0.1", timeout: float = 0.3) -> bool:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.settimeout(timeout)
+        return sock.connect_ex((host, port)) == 0
 
 
 def _jd_text_from_request() -> str:
@@ -106,6 +124,30 @@ def api_analyze():
         return jsonify({"ok": False, "error": str(exc)}), 400
     except Exception as exc:  # noqa: BLE001 - surfaced to the demo page, never silently swallowed
         return jsonify({"ok": False, "error": f"Unexpected error: {exc}"}), 500
+
+
+@app.post("/api/start-streamlit")
+def api_start_streamlit():
+    if not ALLOW_LOCAL_SPAWN:
+        return jsonify({"ok": False, "error": "Not available on this deployment."}), 403
+
+    global _streamlit_proc
+    with _spawn_lock:
+        if _port_is_open(STREAMLIT_PORT):
+            return jsonify({"ok": True, "already_running": True})
+        if _streamlit_proc is None or _streamlit_proc.poll() is not None:
+            _streamlit_proc = subprocess.Popen(
+                [
+                    sys.executable, "-m", "streamlit", "run", str(PROJECT_ROOT / "app.py"),
+                    f"--server.port={STREAMLIT_PORT}",
+                    "--server.address=127.0.0.1",
+                    "--server.headless=true",
+                ],
+                cwd=PROJECT_ROOT,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+    return jsonify({"ok": True, "already_running": False})
 
 
 @app.post("/api/posting")

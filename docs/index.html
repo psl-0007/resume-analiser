@@ -405,10 +405,10 @@
         Start it once with <code>.venv/bin/python web_server.py</code> and open this page at
         <code>http://localhost:8787</code>. GitHub/link verification is skipped in this demo (it needs a headless browser) —
         use the full Streamlit app for that:
-        <a class="btn btn-outline" id="streamlit-link" href="http://localhost:8501" target="_blank" rel="noopener" style="display:inline-flex;margin-left:8px;padding:6px 14px;font-size:13px;">
+        <button type="button" class="btn btn-outline" id="streamlit-btn" style="display:inline-flex;margin-left:8px;padding:6px 14px;font-size:13px;">
           Open full Streamlit app
-        </a>
-        <div style="margin-top:8px;font-size:12.5px;color:var(--muted);">Not running yet? Start it with <code>streamlit run app.py</code> (serves on port 8501).</div>
+        </button>
+        <div style="margin-top:8px;font-size:12.5px;color:var(--muted);" id="streamlit-note">Starts it automatically if it isn't already running (local use only).</div>
       </div>
 
       <div class="try-grid">
@@ -676,6 +676,60 @@
 
   wireForm("analyze-form", "analyze-error", "analyze-result", "/api/analyze", renderAnalysis);
   wireForm("posting-form", "posting-error", "posting-result", "/api/posting", renderPosting);
+
+  // "Open full Streamlit app": ask this same local server to spawn
+  // `streamlit run app.py` if it isn't already up, then open it once it answers.
+  (function () {
+    var btn = document.getElementById("streamlit-btn");
+    var note = document.getElementById("streamlit-note");
+    if (!btn) return;
+    var STREAMLIT_URL = "http://localhost:8501";
+
+    function portIsUp(url) {
+      return fetch(url, { mode: "no-cors", cache: "no-store" })
+        .then(function () { return true; })
+        .catch(function () { return false; });
+    }
+
+    function pollUntilUp(url, timeoutMs) {
+      var start = Date.now();
+      function attempt() {
+        return portIsUp(url).then(function (up) {
+          if (up) return true;
+          if (Date.now() - start > timeoutMs) return false;
+          return new Promise(function (resolve) { setTimeout(resolve, 700); }).then(attempt);
+        });
+      }
+      return attempt();
+    }
+
+    btn.addEventListener("click", async function () {
+      btn.disabled = true;
+      var originalText = btn.textContent;
+      btn.textContent = "Starting…";
+      note.textContent = "Starting Streamlit — this can take a few seconds the first time.";
+      try {
+        const res = await fetch("/api/start-streamlit", { method: "POST" });
+        if (res.status === 403) {
+          note.textContent = "Auto-start isn't available here — start it yourself with streamlit run app.py, then click again.";
+          window.open(STREAMLIT_URL, "_blank");
+          return;
+        }
+        const up = await pollUntilUp(STREAMLIT_URL, 20000);
+        if (up) {
+          window.open(STREAMLIT_URL, "_blank");
+          note.textContent = "Opened in a new tab.";
+        } else {
+          note.textContent = "Still starting — give it a few more seconds, then click again.";
+        }
+      } catch (err) {
+        note.textContent = "Couldn't reach the local server — is web_server.py running?";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    });
+  })();
 })();
 </script>
 
