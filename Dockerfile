@@ -21,7 +21,9 @@ COPY . .
 EXPOSE 8787
 
 # Render injects $PORT at runtime; default to 8787 for local `docker run`.
+# One worker: Render's free plan has 512MB RAM, and each worker loads the full
+# import graph (Playwright, pymupdf, reportlab, supabase...); two of them risk OOM.
 CMD gunicorn web_server:app \
     --bind 0.0.0.0:${PORT:-8787} \
-    --workers 2 \
+    --workers 1 \
     --timeout 120
